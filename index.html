@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PPT内容页 - 多文本卡片 · 多页面管理 · 深空科技</title>
+    <title>PPT 全能设计器 · 多模板 · 多页面 · 图文混排</title>
     <style>
         :root {
             --deep-space: #080d1a;
@@ -22,37 +22,45 @@
             --title-main-size: 26px;
             --title-sub-size: 16px;
             --overview-size: 14px;
+            --detail-size: 13px;
+            --caption-size: 11px;
             --overview-line-height: 1.7;
-            --overview-max-lines: 4;
+            --detail-line-height: 1.6;
             --border-color-overview: rgba(160, 190, 215, 0.22);
-            --card-gap: 10px;
-            --card-padding: 10px 12px;
-            --card-title-size: 14px;
-            --card-body-size: 9.8px;
+            --border-color-detail: rgba(160, 190, 215, 0.22);
+            --border-color-image: rgba(160, 190, 215, 0.25);
+            --border-radius-image: 6px;
+            --overview-max-lines: 4;
+            --detail-max-lines: 5;
+            --card-title-size: 13px;
+            --card-body-size: 10.4px;
             --card-body-ratio: 0.7;
+            --card-body-lines: 3;
             --card-body-line-height: 1.5;
+            --panel-ratio: 0.44;
+            --card-count: 4;
             --card-number-color: #5b9bd5;
             --card-title-color: #d0d8e4;
             --card-body-color: #a8b4c2;
-            --card-bg: rgba(20, 32, 52, 0.35);
-            --card-border: rgba(160, 190, 215, 0.18);
-            --card-radius: 7px;
+            --col-count: 3;
+            --col-gap: 14px;
+            --col-title-size: 13px;
+            --col-body-size: 10.4px;
+            --col-body-ratio: 0.7;
+            --col-body-line-height: 1.5;
             --layout-cols: 3;
+            --card-gap: 10px;
+            --card-padding: 10px 12px;
             --font-en: 'Times New Roman', 'Times', 'Georgia', serif;
-            --font-cn-title: 'Source Han Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
-                sans-serif;
-            --font-cn-body: 'Source Han Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
-                sans-serif;
-            --font-mixed: 'Times New Roman', 'Source Han Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'PingFang SC',
-                'Microsoft YaHei', sans-serif;
+            --font-cn-title: 'Source Han Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --font-cn-body: 'Source Han Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --font-mixed: 'Times New Roman', 'Source Han Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
         }
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
         body {
             font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
             background: radial-gradient(ellipse at 25% 20%, rgba(30, 60, 110, 0.35) 0%, transparent 60%),
@@ -69,7 +77,6 @@
             user-select: none;
             position: relative;
         }
-
         body::before {
             content: '';
             position: fixed;
@@ -80,7 +87,6 @@
                 repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255, 255, 255, 0.003) 2px, rgba(255, 255, 255, 0.003) 3px);
             opacity: 0.5;
         }
-
         .toast-container {
             position: fixed;
             top: 20px;
@@ -93,7 +99,6 @@
             align-items: center;
             gap: 8px;
         }
-
         .toast {
             pointer-events: auto;
             background: rgba(22, 34, 55, 0.88);
@@ -111,15 +116,12 @@
             align-items: center;
             gap: 8px;
         }
-
         .toast.success {
             border-color: rgba(100, 200, 150, 0.4);
         }
-
-        .toast.warning {
-            border-color: rgba(240, 180, 80, 0.5);
+        .toast.error {
+            border-color: rgba(220, 80, 80, 0.4);
         }
-
         @keyframes toastIn {
             from {
                 opacity: 0;
@@ -140,7 +142,6 @@
                 transform: translateY(-16px);
             }
         }
-
         .app-container {
             display: flex;
             gap: 22px;
@@ -152,24 +153,21 @@
             position: relative;
             z-index: 1;
         }
-
         .slide-wrapper {
             flex: 0 0 auto;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 8px;
+            max-width: var(--slide-width);
         }
-
         .slide-label {
             font-size: 12px;
             color: #8896a8;
             letter-spacing: 0.6px;
             font-weight: 500;
             text-transform: uppercase;
-            font-family: 'Segoe UI', 'PingFang SC', sans-serif;
         }
-
         .page-tabs-bar {
             display: flex;
             align-items: center;
@@ -183,8 +181,10 @@
             max-width: var(--slide-width);
             overflow-x: auto;
             z-index: 5;
+            width: 100%;
+            min-height: 40px;
+            position: relative;
         }
-
         .page-tab {
             display: flex;
             align-items: center;
@@ -194,102 +194,120 @@
             cursor: pointer;
             font-size: 11.5px;
             font-weight: 500;
-            letter-spacing: 0.3px;
             white-space: nowrap;
             border: 1.5px solid transparent;
             background: rgba(25, 38, 58, 0.45);
             color: #8896a8;
             transition: all 0.2s;
-            font-family: 'Segoe UI', 'PingFang SC', sans-serif;
             position: relative;
         }
-
         .page-tab:hover {
             background: rgba(35, 50, 72, 0.60);
             color: #bcc5d1;
             border-color: rgba(180, 200, 220, 0.18);
         }
-
         .page-tab.active {
             background: rgba(60, 130, 200, 0.30);
             border-color: rgba(140, 190, 225, 0.35);
             color: #e0e6f0;
-            box-shadow: 0 0 14px rgba(70, 140, 210, 0.18);
             font-weight: 600;
+            box-shadow: 0 0 14px rgba(70, 140, 210, 0.18);
         }
-
         .page-tab .tab-icon {
             font-size: 13px;
-            flex-shrink: 0;
         }
-
-        .page-tab .tab-name {
-            max-width: 120px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
         .page-tab .tab-delete {
             width: 16px;
             height: 16px;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-size: 10px;
             cursor: pointer;
             opacity: 0;
-            transition: opacity 0.2s;
+            transition: 0.2s;
             color: #e06060;
-            margin-left: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
         }
-
         .page-tab:hover .tab-delete {
             opacity: 0.7;
         }
-
         .page-tab .tab-delete:hover {
             opacity: 1;
             background: rgba(220, 80, 80, 0.20);
         }
-
         .btn-add-page {
             width: 28px;
             height: 28px;
             border-radius: 6px;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-size: 16px;
             font-weight: 700;
             border: 1.5px dashed rgba(180, 200, 220, 0.22);
             background: rgba(25, 38, 58, 0.35);
             color: #8896a8;
             transition: all 0.25s;
-            flex-shrink: 0;
             position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
-
         .btn-add-page:hover {
             background: rgba(45, 180, 130, 0.25);
             border-color: rgba(100, 210, 170, 0.40);
             color: #c0e8d8;
             box-shadow: 0 0 16px rgba(50, 180, 130, 0.15);
         }
-
+        .add-page-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-top: 6px;
+            background: rgba(18, 28, 46, 0.92);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(180, 200, 220, 0.18);
+            border-radius: 8px;
+            padding: 4px;
+            z-index: 100;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+            min-width: 150px;
+        }
+        .add-page-menu.active {
+            display: block;
+        }
+        .add-page-menu-item {
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 11.5px;
+            color: #c5d0dd;
+            border-radius: 5px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .add-page-menu-item:hover {
+            background: rgba(60, 130, 200, 0.30);
+            color: #e0e6f0;
+        }
         .slide-outer {
             width: var(--slide-width);
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 16/9;
             background: var(--obsidian);
             border-radius: 0;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(180, 200, 225, 0.10);
             overflow: hidden;
             position: relative;
             flex-shrink: 0;
+            display: none;
         }
-
+        .slide-outer.active {
+            display: block;
+        }
         .slide {
             width: 100%;
             height: 100%;
@@ -303,7 +321,6 @@
             font-family: var(--font-mixed);
             color: var(--text-primary);
         }
-
         .slide::after {
             content: '';
             position: absolute;
@@ -312,38 +329,32 @@
             border: 1px solid rgba(200, 215, 235, 0.04);
             z-index: 10;
         }
-
         .title-bar {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
             flex-shrink: 0;
             min-height: 36px;
-            position: relative;
             z-index: 2;
         }
-
         .title-left {
             display: flex;
             align-items: baseline;
             gap: 7px;
-            flex-shrink: 1;
             min-width: 0;
+            flex: 1;
         }
-
         .title-number {
             font-size: var(--title-main-size);
             font-weight: 800;
             color: var(--accent-blue);
             white-space: nowrap;
-            letter-spacing: 0.8px;
             font-family: var(--font-en);
             cursor: text;
             outline: none;
-            min-width: 1em;
             text-shadow: 0 0 18px rgba(91, 155, 213, 0.35);
+            min-width: 1em;
         }
-
         .title-main {
             font-size: var(--title-main-size);
             font-weight: 700;
@@ -353,10 +364,9 @@
             text-overflow: ellipsis;
             cursor: text;
             outline: none;
-            letter-spacing: 0.4px;
             font-family: var(--font-cn-title);
+            flex: 1;
         }
-
         .title-sub {
             font-size: var(--title-sub-size);
             font-weight: 400;
@@ -366,45 +376,35 @@
             cursor: text;
             outline: none;
             text-align: right;
-            letter-spacing: 0.4px;
             font-family: var(--font-cn-body);
             opacity: 0.85;
+            margin-left: 12px;
         }
-
         .divider-zone {
             flex-shrink: 0;
             display: flex;
             align-items: center;
             padding-top: var(--spacing);
             padding-bottom: var(--spacing);
-            position: relative;
             z-index: 2;
         }
-
         .divider-line {
             width: 100%;
             height: 1px;
             background: linear-gradient(90deg, transparent 0%, rgba(160, 195, 225, 0.30) 5%, rgba(160, 195, 225, 0.45) 30%, rgba(180, 210, 235, 0.50) 50%, rgba(160, 195, 225, 0.45) 70%, rgba(160, 195, 225, 0.30) 95%, transparent 100%);
             border-radius: 1px;
         }
-
         .overview-area {
             flex-shrink: 0;
-            position: relative;
-            z-index: 2;
             border: 1.5px solid transparent;
             border-radius: 6px;
             overflow: hidden;
-            margin-bottom: var(--spacing);
-            transition: border-color 0.25s, background 0.25s;
+            z-index: 2;
         }
-
         .overview-area.border-visible {
             border-color: var(--border-color-overview);
             background: rgba(20, 32, 52, 0.28);
-            backdrop-filter: blur(2px);
         }
-
         .overview-content {
             outline: none;
             cursor: text;
@@ -412,8 +412,6 @@
             line-height: var(--overview-line-height);
             color: var(--text-secondary);
             padding: 7px 10px;
-            letter-spacing: 0.25px;
-            word-break: break-word;
             font-family: var(--font-cn-body);
             font-weight: 350;
             overflow: hidden;
@@ -422,14 +420,247 @@
             -webkit-line-clamp: var(--overview-max-lines);
             line-clamp: var(--overview-max-lines);
         }
-
         .overview-content:empty::before {
             content: '在此输入概述文字...';
             color: rgba(180, 195, 215, 0.35);
-            pointer-events: none;
-            font-weight: 300;
         }
-
+        .figure-group {
+            flex-grow: 1;
+            flex-shrink: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: var(--spacing);
+            min-height: 40px;
+            z-index: 2;
+        }
+        .image-container {
+            flex-grow: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1.5px solid transparent;
+            border-radius: var(--border-radius-image);
+            background: rgba(16, 26, 44, 0.50);
+            min-height: 30px;
+            cursor: pointer;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        .image-container.border-visible {
+            border-color: var(--border-color-image);
+        }
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+            border-radius: calc(var(--border-radius-image) - 2px);
+        }
+        .image-placeholder {
+            color: rgba(170, 190, 210, 0.45);
+            font-size: 13px;
+            pointer-events: none;
+            position: absolute;
+            text-align: center;
+        }
+        .image-caption {
+            flex-shrink: 0;
+            text-align: center;
+            font-size: var(--caption-size);
+            color: var(--titanium-dim);
+            margin-top: 6px;
+            cursor: text;
+            outline: none;
+        }
+        .multi-col-row {
+            flex-grow: 1;
+            flex-shrink: 1;
+            display: flex;
+            gap: var(--col-gap);
+            padding-top: var(--spacing);
+            min-height: 50px;
+            align-items: stretch;
+            z-index: 2;
+        }
+        .multi-col-group {
+            flex: 1 1 0;
+            display: flex;
+            flex-direction: column;
+            border: 1.5px solid transparent;
+            border-radius: 7px;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .multi-col-group.border-visible {
+            border-color: var(--border-color-image);
+            background: rgba(20, 32, 52, 0.18);
+        }
+        .multi-col-figure {
+            flex-shrink: 1;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 30px;
+            overflow: hidden;
+        }
+        .multi-col-figure .image-container {
+            flex-grow: 1;
+            width: 100%;
+            min-height: 25px;
+        }
+        .multi-col-figure .image-caption {
+            margin-top: 4px;
+            font-size: 10px;
+        }
+        .multi-col-body {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 5px 6px 6px;
+            gap: 2px;
+            overflow: hidden;
+        }
+        .multi-col-body .col-body-title {
+            font-size: var(--col-title-size);
+            font-weight: 600;
+            color: var(--card-title-color);
+            cursor: text;
+            outline: none;
+            font-family: var(--font-cn-title);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .multi-col-body .col-body-text {
+            font-size: var(--col-body-size);
+            line-height: var(--col-body-line-height);
+            color: var(--card-body-color);
+            cursor: text;
+            outline: none;
+            font-family: var(--font-cn-body);
+            font-weight: 340;
+            word-break: break-word;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 4;
+        }
+        .detail-area {
+            flex-shrink: 0;
+            border: 1.5px solid transparent;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: var(--spacing);
+            z-index: 2;
+        }
+        .detail-area.border-visible {
+            border-color: var(--border-color-detail);
+            background: rgba(20, 32, 52, 0.28);
+        }
+        .detail-content {
+            outline: none;
+            cursor: text;
+            font-size: var(--detail-size);
+            line-height: var(--detail-line-height);
+            color: var(--text-secondary);
+            padding: 7px 10px;
+            font-family: var(--font-cn-body);
+            font-weight: 350;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: var(--detail-max-lines);
+        }
+        .detail-row {
+            flex-grow: 1;
+            flex-shrink: 1;
+            display: flex;
+            gap: var(--spacing);
+            padding-top: var(--spacing);
+            min-height: 50px;
+            align-items: stretch;
+            z-index: 2;
+        }
+        .detail-left {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .detail-right {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .content-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 4px;
+            overflow: hidden;
+        }
+        .content-card {
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 1;
+            min-height: 0;
+            overflow: hidden;
+            padding: 2px 0;
+        }
+        .card-header {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            flex-shrink: 0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .card-number {
+            font-size: var(--card-title-size);
+            font-weight: 700;
+            color: var(--card-number-color);
+            font-family: var(--font-en);
+            cursor: text;
+            outline: none;
+            min-width: 1em;
+        }
+        .card-title {
+            font-size: var(--card-title-size);
+            font-weight: 600;
+            color: var(--card-title-color);
+            cursor: text;
+            outline: none;
+            font-family: var(--font-cn-title);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+        .card-body {
+            font-size: var(--card-body-size);
+            line-height: var(--card-body-line-height);
+            color: var(--card-body-color);
+            cursor: text;
+            outline: none;
+            font-family: var(--font-cn-body);
+            font-weight: 340;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: var(--card-body-lines);
+        }
+        .card-body:empty::before {
+            content: '正文内容...';
+            color: rgba(160, 180, 200, 0.25);
+        }
+        /* 多文本卡片专用网格 */
         .card-list-container {
             flex-grow: 1;
             flex-shrink: 1;
@@ -437,8 +668,8 @@
             z-index: 2;
             min-height: 60px;
             overflow: visible;
+            padding-top: var(--spacing);
         }
-
         .card-list {
             display: grid;
             gap: var(--card-gap);
@@ -446,7 +677,6 @@
             height: 100%;
             align-content: stretch;
         }
-
         .card-list.layout-horizontal {
             display: flex;
             flex-direction: row;
@@ -456,7 +686,6 @@
             flex: 1 1 0;
             min-width: 0;
         }
-
         .card-list.layout-vertical {
             display: flex;
             flex-direction: column;
@@ -466,17 +695,15 @@
             flex: 1 1 0;
             min-height: 0;
         }
-
         .card-list.layout-grid {
             display: grid;
             grid-template-columns: repeat(var(--layout-cols), 1fr);
             align-items: stretch;
         }
-
         .card-item {
-            background: var(--card-bg);
-            border: 1.5px solid var(--card-border);
-            border-radius: var(--card-radius);
+            background: rgba(20, 32, 52, 0.35);
+            border: 1.5px solid rgba(160, 190, 215, 0.18);
+            border-radius: 7px;
             padding: var(--card-padding);
             display: flex;
             flex-direction: column;
@@ -491,15 +718,6 @@
             border-color: rgba(180, 200, 220, 0.30);
             background: rgba(28, 42, 62, 0.45);
         }
-        .card-item .card-header {
-            display: flex;
-            align-items: baseline;
-            gap: 6px;
-            flex-shrink: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
         .card-item .card-number {
             font-size: var(--card-title-size);
             font-weight: 700;
@@ -508,7 +726,6 @@
             cursor: text;
             outline: none;
             min-width: 1em;
-            letter-spacing: 0.5px;
             text-shadow: 0 0 10px rgba(91, 155, 213, 0.20);
         }
         .card-item .card-title {
@@ -518,7 +735,6 @@
             cursor: text;
             outline: none;
             font-family: var(--font-cn-title);
-            letter-spacing: 0.3px;
             overflow: hidden;
             text-overflow: ellipsis;
             flex-shrink: 1;
@@ -532,11 +748,13 @@
             outline: none;
             font-family: var(--font-cn-body);
             font-weight: 340;
-            letter-spacing: 0.2px;
             word-break: break-word;
             flex-shrink: 1;
             overflow: visible;
             min-height: 0;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: var(--card-body-lines);
         }
         .card-item .card-body:empty::before {
             content: '正文内容...';
@@ -552,33 +770,6 @@
             content: '标题';
             color: rgba(160, 180, 200, 0.30);
             pointer-events: none;
-        }
-        .card-item .card-delete {
-            position: absolute;
-            top: 4px;
-            right: 6px;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            cursor: pointer;
-            opacity: 0;
-            transition: opacity 0.2s;
-            color: #e06060;
-            background: rgba(0, 0, 0, 0.25);
-            border: none;
-            z-index: 5;
-            pointer-events: auto;
-        }
-        .card-item:hover .card-delete {
-            opacity: 0.8;
-        }
-        .card-item .card-delete:hover {
-            opacity: 1;
-            background: rgba(220, 80, 80, 0.35);
         }
 
         .props-panel {
@@ -600,6 +791,7 @@
             z-index: 20;
             color: #d0d8e2;
             font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+            min-width: 320px;
         }
         .props-panel::-webkit-scrollbar {
             width: 5px;
@@ -644,8 +836,7 @@
             font-size: 11px;
             color: #b0bcc9;
             white-space: nowrap;
-            font-weight: 450;
-            min-width: 50px;
+            min-width: 45px;
         }
         .prop-row input[type="number"] {
             width: 58px;
@@ -671,6 +862,7 @@
         .prop-row input[type="range"] {
             flex-grow: 1;
             accent-color: #5b9bd5;
+            min-width: 60px;
         }
         .prop-row select {
             padding: 5px 8px;
@@ -682,6 +874,7 @@
             outline: none;
             cursor: pointer;
             font-family: inherit;
+            flex: 1;
         }
         .toggle-switch {
             position: relative;
@@ -740,7 +933,6 @@
             cursor: pointer;
             font-size: 11.5px;
             font-weight: 500;
-            letter-spacing: 0.3px;
             backdrop-filter: blur(6px);
             display: inline-flex;
             align-items: center;
@@ -748,6 +940,7 @@
             text-align: center;
             justify-content: center;
             font-family: inherit;
+            transition: all 0.2s;
         }
         .btn-primary {
             background: rgba(60, 130, 200, 0.40);
@@ -768,7 +961,8 @@
         .btn-download:hover {
             background: rgba(55, 200, 145, 0.50);
         }
-        .btn-download:disabled {
+        .btn-download:disabled,
+        .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
@@ -785,6 +979,26 @@
             font-size: 10px;
             border-radius: 4px;
         }
+        .file-upload-label {
+            display: block;
+            cursor: pointer;
+            padding: 7px 12px;
+            background: rgba(20, 32, 50, 0.40);
+            border: 1.5px dashed rgba(180, 200, 220, 0.18);
+            border-radius: 7px;
+            font-size: 11.5px;
+            color: #b0bcc9;
+            text-align: center;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .file-upload-label:hover {
+            border-color: rgba(180, 200, 220, 0.35);
+            background: rgba(30, 44, 65, 0.40);
+        }
+        .file-upload-label input {
+            display: none;
+        }
         .selected-text-indicator {
             font-size: 10px;
             color: #7db8e0;
@@ -795,12 +1009,54 @@
         .selected-text-indicator.active {
             display: flex;
         }
-        .indicator-dot {
-            width: 6px;
-            height: 6px;
-            background: #7db8e0;
-            border-radius: 50%;
-            box-shadow: 0 0 8px rgba(120, 180, 220, 0.6);
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(4, 8, 18, 0.70);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-dialog {
+            background: rgba(18, 28, 46, 0.80);
+            backdrop-filter: blur(22px);
+            border-radius: 14px;
+            padding: 26px;
+            width: 92%;
+            max-width: 720px;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid rgba(200, 215, 235, 0.10);
+        }
+        .modal-dialog textarea {
+            flex-grow: 1;
+            min-height: 300px;
+            font-family: 'SF Mono', 'Consolas', 'Menlo', monospace;
+            font-size: 13px;
+            padding: 14px;
+            border: 1px solid rgba(180, 200, 220, 0.18);
+            border-radius: 8px;
+            background: rgba(12, 20, 34, 0.65);
+            color: #d0d8e2;
+            resize: vertical;
+            outline: none;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        .modal-dialog .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
         }
         .floating-color-picker {
             position: fixed;
@@ -815,7 +1071,6 @@
             flex-direction: column;
             gap: 8px;
             min-width: 170px;
-            pointer-events: auto;
             animation: popIn 0.2s ease-out;
         }
         .floating-color-picker.active {
@@ -890,12 +1145,66 @@
                 width: 100%;
                 max-width: 700px;
                 max-height: none;
+                flex: none;
+            }
+            .slide-wrapper {
+                width: 100%;
+                max-width: 100%;
+            }
+            .slide-outer {
+                width: 100%;
+                aspect-ratio: 16/9;
+            }
+        }
+        @media (max-width: 600px) {
+            .props-panel {
+                padding: 14px 10px;
+                min-width: unset;
+            }
+            .slide {
+                padding: 16px 20px var(--spacing);
+            }
+            .title-main {
+                font-size: calc(var(--title-main-size) * 0.7);
+            }
+            .title-number {
+                font-size: calc(var(--title-main-size) * 0.7);
+            }
+            .title-sub {
+                font-size: calc(var(--title-sub-size) * 0.7);
+            }
+            .overview-content {
+                font-size: calc(var(--overview-size) * 0.7);
+                padding: 4px 6px;
+            }
+            .card-title {
+                font-size: calc(var(--card-title-size) * 0.7);
+            }
+            .card-body {
+                font-size: calc(var(--card-body-size) * 0.7);
+            }
+            .multi-col-body .col-body-title {
+                font-size: calc(var(--col-title-size) * 0.7);
+            }
+            .multi-col-body .col-body-text {
+                font-size: calc(var(--col-body-size) * 0.7);
+            }
+            .page-tab {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+            .page-tab .tab-name {
+                max-width: 60px;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
         }
     </style>
 </head>
 <body>
+
     <div class="toast-container" id="toastContainer"></div>
+
     <div class="floating-color-picker" id="floatingColorPicker">
         <div class="preset-colors" id="presetColors">
             <span class="preset-swatch" style="background:#ffffff;" data-color="#ffffff"></span>
@@ -918,27 +1227,132 @@
 
     <div class="app-container">
         <div class="slide-wrapper">
-            <span class="slide-label" id="slideLabel">📄 第1页 · 多文本卡片 · 16:9</span>
+            <span class="slide-label" id="slideLabel">📄 第1页 · 左配图右多文 · 16:9</span>
             <div class="page-tabs-bar" id="pageTabsBar">
-                <button class="btn-add-page" id="btnAddPage" title="新建页面">+</button>
+                <div class="btn-add-page" id="btnAddPage" title="新建页面">+</div>
+                <div class="add-page-menu" id="addPageMenu">
+                    <div class="add-page-menu-item" data-tpl="v1"><span class="menu-icon">📊</span>上文下图</div>
+                    <div class="add-page-menu-item" data-tpl="v2"><span class="menu-icon">📋</span>左配图右多文</div>
+                    <div class="add-page-menu-item" data-tpl="v3"><span class="menu-icon">📑</span>上文中下文图</div>
+                    <div class="add-page-menu-item" data-tpl="v4"><span class="menu-icon">🗂️</span>多列图文</div>
+                    <div class="add-page-menu-item" data-tpl="v5"><span class="menu-icon">🃏</span>多文本卡片</div>
+                </div>
             </div>
-            <div class="slide-outer" id="slideOuter">
-                <div class="slide" id="slide">
+
+            <!-- 模板 V1: 上文下图 -->
+            <div class="slide-outer" id="slideOuterV1">
+                <div class="slide" id="slideV1">
                     <div class="title-bar">
                         <div class="title-left">
-                            <span class="title-number" contenteditable="true" id="titleNumber">05</span>
-                            <span class="title-main" contenteditable="true" id="titleMain">核心能力全景展示</span>
+                            <span class="title-number" contenteditable="true" id="t1Num">01</span>
+                            <span class="title-main" contenteditable="true" id="t1Main">项目概述与核心数据</span>
                         </div>
-                        <span class="title-sub" contenteditable="true" id="titleSub">2024年度报告</span>
+                        <span class="title-sub" contenteditable="true" id="t1Sub">2024年度报告</span>
                     </div>
-                    <div class="divider-zone">
-                        <div class="divider-line" id="dividerLine"></div>
+                    <div class="divider-zone"><div class="divider-line" id="divLine1"></div></div>
+                    <div class="overview-area border-visible" id="ovArea1">
+                        <div class="overview-content" contenteditable="true" id="ovContent1">本年度项目在技术创新与市场拓展方面取得显著进展。</div>
                     </div>
-                    <div class="overview-area border-visible" id="overviewArea">
-                        <div class="overview-content" contenteditable="true" id="overviewContent">我们围绕六大核心能力构建了完整的技术生态体系，每一项能力都经过深度打磨与市场验证。</div>
+                    <div class="figure-group" id="fgV1">
+                        <div class="image-container border-visible" id="imgContainer1">
+                            <img id="mainImage1" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect fill='%23111d30' width='600' height='340' rx='6'/%3E%3Ctext fill='%235a7a9a' font-family='sans-serif' font-size='16' text-anchor='middle' x='300' y='160'%3E高清大图%3C/text%3E%3C/svg%3E" alt="占位图">
+                            <span class="image-placeholder" style="display:none;">点击上传</span>
+                        </div>
+                        <div class="image-caption" contenteditable="true" id="cap1">图1：年度核心数据趋势</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模板 V2: 左配图右多文 -->
+            <div class="slide-outer active" id="slideOuterV2">
+                <div class="slide" id="slideV2">
+                    <div class="title-bar">
+                        <div class="title-left">
+                            <span class="title-number" contenteditable="true" id="t2Num">02</span>
+                            <span class="title-main" contenteditable="true" id="t2Main">核心能力与解决方案</span>
+                        </div>
+                        <span class="title-sub" contenteditable="true" id="t2Sub">2024年度报告</span>
+                    </div>
+                    <div class="divider-zone"><div class="divider-line" id="divLine2"></div></div>
+                    <div class="overview-area border-visible" id="ovArea2">
+                        <div class="overview-content" contenteditable="true" id="ovContent2">我们提供全方位的技术解决方案，涵盖四大核心能力模块。</div>
+                    </div>
+                    <div class="detail-row" id="detailRow">
+                        <div class="detail-left" id="detailLeft">
+                            <div class="image-container border-visible" id="imgContainer2">
+                                <img id="mainImage2" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='340'%3E%3Crect fill='%23111d30' width='400' height='340' rx='6'/%3E%3Ctext fill='%235a7a9a' font-family='sans-serif' font-size='14' text-anchor='middle' x='200' y='160'%3E高清大图%3C/text%3E%3C/svg%3E" alt="占位图">
+                                <span class="image-placeholder" style="display:none;">点击上传</span>
+                            </div>
+                            <div class="image-caption" contenteditable="true" id="cap2">图2：解决方案架构示意</div>
+                        </div>
+                        <div class="detail-right" id="detailRight">
+                            <div class="content-panel" id="contentPanel"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模板 V3: 上文中下文图 -->
+            <div class="slide-outer" id="slideOuterV3">
+                <div class="slide" id="slideV3">
+                    <div class="title-bar">
+                        <div class="title-left">
+                            <span class="title-number" contenteditable="true" id="t3Num">03</span>
+                            <span class="title-main" contenteditable="true" id="t3Main">深度解析与未来展望</span>
+                        </div>
+                        <span class="title-sub" contenteditable="true" id="t3Sub">2024年度报告</span>
+                    </div>
+                    <div class="divider-zone"><div class="divider-line" id="divLine3"></div></div>
+                    <div class="overview-area border-visible" id="ovArea3">
+                        <div class="overview-content" contenteditable="true" id="ovContent3">本部分将深入剖析核心技术优势，并结合行业趋势展望未来发展方向。</div>
+                    </div>
+                    <div class="figure-group" id="fgV3">
+                        <div class="image-container border-visible" id="imgContainer3">
+                            <img id="mainImage3" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect fill='%23111d30' width='600' height='340' rx='6'/%3E%3Ctext fill='%235a7a9a' font-family='sans-serif' font-size='16' text-anchor='middle' x='300' y='160'%3E高清大图%3C/text%3E%3C/svg%3E" alt="占位图">
+                            <span class="image-placeholder" style="display:none;">点击上传</span>
+                        </div>
+                        <div class="image-caption" contenteditable="true" id="cap3">图3：技术架构与趋势分析</div>
+                    </div>
+                    <div class="detail-area border-visible" id="detailAreaV3">
+                        <div class="detail-content" contenteditable="true" id="detailContentV3">基于当前数据模型，我们预测未来三年行业复合增长率将保持在15%以上。</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模板 V4: 多列图文 -->
+            <div class="slide-outer" id="slideOuterV4">
+                <div class="slide" id="slideV4">
+                    <div class="title-bar">
+                        <div class="title-left">
+                            <span class="title-number" contenteditable="true" id="t4Num">04</span>
+                            <span class="title-main" contenteditable="true" id="t4Main">多维度产品矩阵</span>
+                        </div>
+                        <span class="title-sub" contenteditable="true" id="t4Sub">2024年度报告</span>
+                    </div>
+                    <div class="divider-zone"><div class="divider-line" id="divLine4"></div></div>
+                    <div class="overview-area border-visible" id="ovArea4">
+                        <div class="overview-content" contenteditable="true" id="ovContent4">三大产品线协同发力，覆盖从基础设施到应用层的完整解决方案。</div>
+                    </div>
+                    <div class="multi-col-row" id="multiColRow"></div>
+                </div>
+            </div>
+
+            <!-- 模板 V5: 多文本卡片 (新增) -->
+            <div class="slide-outer" id="slideOuterV5">
+                <div class="slide" id="slideV5">
+                    <div class="title-bar">
+                        <div class="title-left">
+                            <span class="title-number" contenteditable="true" id="t5Num">05</span>
+                            <span class="title-main" contenteditable="true" id="t5Main">核心能力全景展示</span>
+                        </div>
+                        <span class="title-sub" contenteditable="true" id="t5Sub">2024年度报告</span>
+                    </div>
+                    <div class="divider-zone"><div class="divider-line" id="divLine5"></div></div>
+                    <div class="overview-area border-visible" id="ovArea5">
+                        <div class="overview-content" contenteditable="true" id="ovContent5">我们围绕六大核心能力构建了完整的技术生态体系，每一项能力都经过深度打磨与市场验证。</div>
                     </div>
                     <div class="card-list-container">
-                        <div class="card-list layout-grid" id="cardList"></div>
+                        <div class="card-list layout-grid" id="cardListV5"></div>
                     </div>
                 </div>
             </div>
@@ -946,59 +1360,133 @@
 
         <div class="props-panel" id="propsPanel">
             <h3>🎛️ 属性设置</h3>
-            <div class="prop-group"><h4>🔤 标题栏字体</h4><div class="prop-row"><label>主标题</label><input type="number" id="titleMainSize" value="26" min="16" max="40" step="1">px</div><div class="prop-row"><label>子标题</label><input type="number" id="titleSubSize" value="16" min="10" max="28" step="1">px</div></div>
-            <div class="prop-group"><h4>📝 概述设置</h4><div class="prop-row"><label>字号</label><input type="number" id="overviewFontSize" value="14" min="8" max="26" step="0.5">px</div><div class="prop-row"><label>行数</label><input type="number" id="overviewMaxLines" value="4" min="1" max="15" step="1"></div><div class="prop-row"><label>行间距</label><input type="number" id="overviewLineHeight" value="1.7" min="1.1" max="3" step="0.05"></div><div class="prop-row"><label>边框</label><label class="toggle-switch"><input type="checkbox" id="toggleOverviewBorder" checked><span class="toggle-slider"></span></label></div><div class="prop-row"><label>边框色</label><input type="color" id="overviewBorderColor" value="#a0bed7"></div><span class="selected-text-indicator" id="overviewSelectIndicator"><span class="indicator-dot"></span>已选择文字</span></div>
-            <div class="prop-group"><h4>📋 卡片布局</h4><div class="prop-row"><label>布局方式</label><select id="layoutSelect"><option value="grid" selected>多行多列网格</option><option value="horizontal">1行多列水平</option><option value="vertical">多行1列垂直</option></select></div><div class="prop-row"><label>卡片间距</label><input type="number" id="cardGapInput" value="10" min="4" max="30" step="1">px</div></div>
-            <div class="prop-group"><h4>🃏 卡片字体</h4><div class="prop-row"><label>标题字号</label><input type="number" id="cardTitleSize" value="14" min="8" max="26" step="0.5">px</div><div class="prop-row"><label>正文比例</label><input type="range" id="cardBodyRatio" value="0.7" min="0.4" max="1.0" step="0.02"><span id="ratioDisplay">0.70</span></div><div class="prop-row"><label>正文行间距</label><input type="number" id="cardBodyLineHeight" value="1.5" min="1.1" max="2.5" step="0.05"></div><div class="prop-row"><label>标号色</label><input type="color" id="cardNumberColor" value="#5b9bd5"></div><div class="prop-row"><label>标题色</label><input type="color" id="cardTitleColorInput" value="#d0d8e4"></div><div class="prop-row"><label>正文色</label><input type="color" id="cardBodyColorInput" value="#a8b4c2"></div></div>
-            <div class="prop-group"><h4>🃏 卡片管理</h4><div class="prop-row"><label>卡片数量</label><span class="info-tag" id="cardCountDisplay">6张</span><button class="btn btn-primary btn-sm" id="addCardBtn">+ 新增卡片</button></div></div>
-            <div class="prop-group"><h4>➖ 分割线</h4><div class="prop-row"><input type="color" id="dividerColorInput" value="#b4c8e1"></div></div>
-            <div class="prop-group"><h4>📂 数据管理</h4><div class="prop-row"><button class="btn btn-outline btn-sm" id="exportJsonBtn">📤 导出JSON</button><button class="btn btn-outline btn-sm" id="importJsonBtn">📥 导入JSON</button><input type="file" id="importJsonFile" accept=".json" style="display:none;"></div></div>
-            <button class="btn btn-download" id="downloadPptxBtn">📥 下载PPTX（全部页面）</button>
-            <button class="btn btn-outline btn-sm" id="resetDataBtn" style="margin-top:4px;">🗑️ 恢复默认数据</button>
+
+            <div class="prop-group">
+                <h4>📐 当前模板</h4>
+                <select id="templateSelect" style="padding:5px;border:1px solid rgba(180,200,220,0.18);border-radius:5px;background:rgba(15,25,42,0.60);color:#d0d8e2;font-size:12px;width:100%;">
+                    <option value="v1">上文下图</option>
+                    <option value="v2" selected>左配图右多文</option>
+                    <option value="v3">上文中下文图</option>
+                    <option value="v4">多列图文</option>
+                    <option value="v5">多文本卡片</option>
+                </select>
+            </div>
+
+            <div class="prop-group">
+                <h4>📏 统一间距</h4>
+                <div class="prop-row">
+                    <input type="number" id="spacingInput" value="18" min="4" max="40" step="1">
+                    <span class="info-tag" id="spacingDisplay">18px</span>
+                </div>
+            </div>
+
+            <div class="prop-group">
+                <h4>🔤 标题栏</h4>
+                <div class="prop-row"><label>主标题</label><input type="number" id="titleMainSize" value="26" min="16" max="40" step="1">px</div>
+                <div class="prop-row"><label>子标题</label><input type="number" id="titleSubSize" value="16" min="10" max="28" step="1">px</div>
+            </div>
+
+            <div class="prop-group">
+                <h4>📝 概述</h4>
+                <div class="prop-row"><label>字号</label><input type="number" id="overviewFontSize" value="14" min="8" max="26" step="0.5">px</div>
+                <div class="prop-row"><label>行数</label><input type="number" id="overviewMaxLines" value="4" min="1" max="15" step="1"></div>
+                <div class="prop-row"><label>行间距</label><input type="number" id="overviewLineHeight" value="1.7" min="1.1" max="3" step="0.05"></div>
+                <div class="prop-row"><label>边框</label><label class="toggle-switch"><input type="checkbox" id="toggleOverviewBorder" checked><span class="toggle-slider"></span></label></div>
+                <div class="prop-row"><label>边框色</label><input type="color" id="overviewBorderColor" value="#a0bed7"></div>
+            </div>
+
+            <div class="prop-group" id="detailSettingsGroup" style="display:none;">
+                <h4>📋 详述</h4>
+                <div class="prop-row"><label>字号</label><input type="number" id="detailFontSize" value="13" min="8" max="26" step="0.5">px</div>
+                <div class="prop-row"><label>行数</label><input type="number" id="detailMaxLines" value="5" min="1" max="15" step="1"></div>
+                <div class="prop-row"><label>行间距</label><input type="number" id="detailLineHeight" value="1.6" min="1.1" max="3" step="0.05"></div>
+                <div class="prop-row"><label>边框</label><label class="toggle-switch"><input type="checkbox" id="toggleDetailBorder" checked><span class="toggle-slider"></span></label></div>
+                <div class="prop-row"><label>边框色</label><input type="color" id="detailBorderColor" value="#a0bed7"></div>
+            </div>
+
+            <div class="prop-group" id="cardSettingsGroup">
+                <h4>📋 内容面板 / 卡片</h4>
+                <div class="prop-row"><label>组数</label><input type="number" id="cardCountInput" value="4" min="2" max="8" step="1"></div>
+                <div class="prop-row"><label>标题字号</label><input type="number" id="cardTitleSize" value="13" min="8" max="22" step="0.5">px</div>
+                <div class="prop-row"><label>正文比例</label><input type="range" id="cardBodyRatio" value="0.7" min="0.4" max="1.0" step="0.02"><span id="ratioDisplay">0.70</span></div>
+                <div class="prop-row"><label>行数</label><input type="number" id="cardBodyLines" value="3" min="1" max="8" step="1"></div>
+                <div class="prop-row"><label>行间距</label><input type="number" id="cardBodyLineHeight" value="1.5" min="1.1" max="2.5" step="0.05"></div>
+                <div class="prop-row"><label>标号色</label><input type="color" id="cardNumberColor" value="#5b9bd5"></div>
+                <div class="prop-row"><label>标题色</label><input type="color" id="cardTitleColorInput" value="#d0d8e4"></div>
+                <div class="prop-row"><label>正文色</label><input type="color" id="cardBodyColorInput" value="#a8b4c2"></div>
+                <div class="prop-row"><label>卡片间距</label><input type="number" id="cardGapInput" value="10" min="4" max="30" step="1">px</div>
+            </div>
+
+            <div class="prop-group" id="multiColSettingsGroup" style="display:none;">
+                <h4>📋 多列设置</h4>
+                <div class="prop-row"><label>列数</label><input type="number" id="colCountInput" value="3" min="2" max="5" step="1"></div>
+                <div class="prop-row"><label>列间距</label><input type="number" id="colGapInput" value="14" min="6" max="30" step="1">px</div>
+                <div class="prop-row"><label>标题字号</label><input type="number" id="colTitleSizeInput" value="13" min="8" max="22" step="0.5">px</div>
+                <div class="prop-row"><label>正文比例</label><input type="range" id="colBodyRatio" value="0.7" min="0.4" max="1.0" step="0.02"><span id="colRatioDisplay">0.70</span></div>
+                <div class="prop-row"><label>行间距</label><input type="number" id="colBodyLineHeight" value="1.5" min="1.1" max="2.5" step="0.05"></div>
+                <div class="prop-row"><label>图/文边框</label><label class="toggle-switch"><input type="checkbox" id="toggleColBorder" checked><span class="toggle-slider"></span></label></div>
+                <div class="prop-row"><label>边框色</label><input type="color" id="colBorderColor" value="#a0bed7"></div>
+            </div>
+
+            <div class="prop-group">
+                <h4>🖼️ 图片容器</h4>
+                <div class="prop-row"><label>边框</label><label class="toggle-switch"><input type="checkbox" id="toggleImageBorder" checked><span class="toggle-slider"></span></label></div>
+                <div class="prop-row"><label>边框色</label><input type="color" id="imageBorderColor" value="#a0bed7"></div>
+                <div class="prop-row"><label>圆角</label><input type="number" id="imageBorderRadius" value="6" min="0" max="60" step="1">px</div>
+                <div class="prop-row"><span class="info-tag" id="imageSizeDisplay">宽: -- | 高: --</span></div>
+                <div id="panelRatioRow" style="display:none;">
+                    <div class="prop-row"><label>图:文比</label><input type="range" id="panelRatioSlider" value="0.44" min="0.28" max="0.60" step="0.01"><span id="ratioVal">0.44</span></div>
+                </div>
+                <label class="file-upload-label">📤 上传图片<input type="file" id="imageUploadInput" accept="image/*"></label>
+                <button class="btn btn-outline btn-sm" id="resetImageBtn">🔄 恢复默认</button>
+            </div>
+
+            <div class="prop-group">
+                <h4>➖ 分割线</h4>
+                <input type="color" id="dividerColorInput" value="#b4c8e1" style="width:100%;">
+            </div>
+
+            <button class="btn btn-primary" id="openOutlineBtn">📋 大纲视图编辑</button>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-download" id="downloadPptxBtn" style="flex:1;">📥 下载本页PPTX</button>
+                <button class="btn btn-download" id="downloadAllPptxBtn" style="flex:1;">📦 下载全部PPTX</button>
+            </div>
+
+            <div class="prop-row" style="gap:8px;">
+                <button class="btn btn-outline btn-sm" id="exportAllBtn" style="flex:1;">📤 导出全部数据</button>
+                <label class="btn btn-outline btn-sm" for="importFileInput" style="flex:1;cursor:pointer;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;">📥 导入数据</label>
+                <input type="file" id="importFileInput" accept=".json" style="display:none;">
+            </div>
+            <button class="btn btn-outline btn-sm" id="clearStorageBtn">🗑️ 清除所有数据</button>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <div class="modal-overlay" id="outlineModal">
+        <div class="modal-dialog">
+            <h3>📋 大纲视图</h3>
+            <p style="font-size:11px;color:#8896a8;">使用 <strong>[标号][主标题][子标题][概述][图示说明][详述]</strong> 标记，模板2/5使用 <strong>[组N标号][组N标题][组N正文]</strong>，模板4使用 <strong>[列N标题][列N正文][列N图示说明]</strong>。</p>
+            <textarea id="outlineTextarea" spellcheck="false"></textarea>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" id="cancelOutlineBtn">取消</button>
+                <button class="btn btn-primary" id="applyOutlineBtn">✅ 应用</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js">
+    </script>
     <script>
         (function() {
+            'use strict';
+
+            // ============================================================
+            //  工具函数 & DOM 引用
+            // ============================================================
             const $ = (s) => document.getElementById(s);
             const toastContainer = $('toastContainer');
-            const floatingColorPicker = $('floatingColorPicker');
-            const floatingColorInput = $('floatingColorInput');
-            let currentLayout = 'grid';
-            let cardGap = 10;
-            let savedSelection = null;
-            let savedEditableElement = null;
-            let hidePickerTimeout = null;
-            let isGeneratingPptx = false;
-            let saveDebounceTimer = null;
-
-            const DB_NAME = 'PPTMultiTextPagesDB_V2';
-            const DB_VERSION = 1;
-            const STORE_PAGES = 'pages';
-            const STORE_SETTINGS = 'settings';
-            let db = null;
-            let pagesData = [];
-            let activePageId = null;
-
-            const defaultCards = [
-                { num: '01', title: '智能数据分析', body: '基于AI的深度数据挖掘引擎，实时处理海量信息。' },
-                { num: '02', title: '云计算平台', body: '弹性可扩展的云原生架构，保障业务连续性。' },
-                { num: '03', title: '安全防护体系', body: '多层安全策略，全面保护数字资产。' },
-                { num: '04', title: '自动化运维', body: '智能监控与自动修复，降低人工成本。' },
-                { num: '05', title: '数据可视化', body: '丰富的图表组件，直观呈现业务洞察。' },
-                { num: '06', title: 'API开放平台', body: '标准化接口，快速集成第三方服务。' }
-            ];
-            const defaultPageData = {
-                titleNumber: '05',
-                titleMain: '核心能力全景展示',
-                titleSub: '2024年度报告',
-                overviewHTML: '我们围绕六大核心能力构建了完整的技术生态体系，每一项能力都经过深度打磨与市场验证。',
-                layout: 'grid',
-                cardGap: 10,
-                cards: JSON.parse(JSON.stringify(defaultCards))
-            };
 
             function showToast(msg, type = 'info') {
                 const t = document.createElement('div');
@@ -1007,31 +1495,147 @@
                 toastContainer.appendChild(t);
                 setTimeout(() => t.remove(), 2200);
             }
+
             function getRootVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
             function setRootVar(n, v) { document.documentElement.style.setProperty(n, v); }
 
-            // IndexedDB
+            function genPageId() { return 'page_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8); }
+
+            // ============================================================
+            //  默认数据
+            // ============================================================
+            const defaultImgSrc =
+                "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect fill='%23111d30' width='600' height='340' rx='6'/%3E%3Ctext fill='%235a7a9a' font-family='sans-serif' font-size='16' text-anchor='middle' x='300' y='160'%3E高清大图%3C/text%3E%3C/svg%3E";
+            const defaultImgSrc2 =
+                "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='340'%3E%3Crect fill='%23111d30' width='400' height='340' rx='6'/%3E%3Ctext fill='%235a7a9a' font-family='sans-serif' font-size='14' text-anchor='middle' x='200' y='160'%3E高清大图%3C/text%3E%3C/svg%3E";
+            const defaultImgSrcSmall =
+                "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='200'%3E%3Crect fill='%23111d30' width='280' height='200' rx='4'/%3E%3Ctext fill='%235a7a9a' font-family='sans-serif' font-size='13' text-anchor='middle' x='140' y='100'%3E高清大图%3C/text%3E%3C/svg%3E";
+
+            const defaultCardData = [
+                { num: '01', title: '智能数据分析', bodyHTML: '基于AI的深度数据挖掘与分析引擎，实时处理海量信息。' },
+                { num: '02', title: '云计算平台', bodyHTML: '弹性可扩展的云原生架构，保障业务连续性。' },
+                { num: '03', title: '安全防护体系', bodyHTML: '多层安全策略，全面保护企业数字资产。' },
+                { num: '04', title: '自动化运维', bodyHTML: '智能监控与自动修复，降低人工干预成本。' },
+                { num: '05', title: '数据可视化', bodyHTML: '丰富的图表组件，直观呈现业务洞察。' },
+                { num: '06', title: 'API开放平台', bodyHTML: '标准化接口，快速集成第三方服务。' }
+            ];
+
+            const defaultColData = [
+                { title: '智能数据平台', bodyHTML: '基于AI的深度数据挖掘与分析引擎，实时处理海量信息。', caption: '图示说明1', imgSrc: defaultImgSrcSmall },
+                { title: '云原生架构', bodyHTML: '弹性可扩展的云原生基础设施，保障业务连续性。', caption: '图示说明2', imgSrc: defaultImgSrcSmall },
+                { title: '安全防护体系', bodyHTML: '多层安全策略与智能威胁检测，全面保护企业数字资产。', caption: '图示说明3', imgSrc: defaultImgSrcSmall }
+            ];
+
+            const defaultTemplateData = {
+                v1: {
+                    titleNumber: '01',
+                    titleMain: '项目概述与核心数据',
+                    titleSub: '2024年度报告',
+                    overviewHTML: '本年度项目在技术创新与市场拓展方面取得显著进展。',
+                    caption: '图1：年度核心数据趋势',
+                    imageSrc: defaultImgSrc
+                },
+                v2: {
+                    titleNumber: '02',
+                    titleMain: '核心能力与解决方案',
+                    titleSub: '2024年度报告',
+                    overviewHTML: '我们提供全方位的技术解决方案，涵盖四大核心能力模块。',
+                    caption: '图2：解决方案架构示意',
+                    imageSrc: defaultImgSrc2,
+                    cards: defaultCardData.slice(0, 4).map(c => ({ ...c }))
+                },
+                v3: {
+                    titleNumber: '03',
+                    titleMain: '深度解析与未来展望',
+                    titleSub: '2024年度报告',
+                    overviewHTML: '本部分将深入剖析核心技术优势，并结合行业趋势展望未来发展方向。',
+                    caption: '图3：技术架构与趋势分析',
+                    imageSrc: defaultImgSrc,
+                    detailHTML: '基于当前数据模型，我们预测未来三年行业复合增长率将保持在15%以上。'
+                },
+                v4: {
+                    titleNumber: '04',
+                    titleMain: '多维度产品矩阵',
+                    titleSub: '2024年度报告',
+                    overviewHTML: '三大产品线协同发力，覆盖从基础设施到应用层的完整解决方案。',
+                    cols: defaultColData.map(c => ({ ...c }))
+                },
+                v5: {
+                    titleNumber: '05',
+                    titleMain: '核心能力全景展示',
+                    titleSub: '2024年度报告',
+                    overviewHTML: '我们围绕六大核心能力构建了完整的技术生态体系，每一项能力都经过深度打磨与市场验证。',
+                    cards: defaultCardData.map(c => ({ ...c }))
+                }
+            };
+
+            // ============================================================
+            //  IndexedDB 数据层
+            // ============================================================
+            const DB_NAME = 'PPTDesignerDB_V6';
+            const STORE_PAGES = 'pages';
+            const STORE_SETTINGS = 'settings';
+            let db = null;
+            let pagesData = [];
+            let activePageId = null;
+            let currentTemplate = 'v2';
+            let currentSpacing = 18;
+            let isGeneratingPptx = false;
+
             function openDB() {
                 return new Promise((resolve, reject) => {
-                    const req = indexedDB.open(DB_NAME, DB_VERSION);
+                    const req = indexedDB.open(DB_NAME, 1);
                     req.onupgradeneeded = (e) => {
                         const db = e.target.result;
                         if (!db.objectStoreNames.contains(STORE_PAGES)) db.createObjectStore(STORE_PAGES);
                         if (!db.objectStoreNames.contains(STORE_SETTINGS)) db.createObjectStore(STORE_SETTINGS);
                     };
-                    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+                    req.onsuccess = (e) => { db = e.target.result;
+                        resolve(db); };
                     req.onerror = (e) => reject(e.target.error);
                 });
             }
-            function dbPut(store, key, value) { return new Promise(r => { if (!db) return r(); db.transaction(store, 'readwrite').objectStore(store).put(value, key).onsuccess = r; }); }
-            function dbGet(store, key) { return new Promise(r => { if (!db) return r(null); db.transaction(store, 'readonly').objectStore(store).get(key).onsuccess = (e) => r(e.target.result); }); }
-            function dbGetAll(store) { return new Promise(r => { if (!db) return r([]); db.transaction(store, 'readonly').objectStore(store).getAll().onsuccess = (e) => r(e.target.result || []); }); }
-            function dbDelete(store, key) { return new Promise(r => { if (!db) return r(); db.transaction(store, 'readwrite').objectStore(store).delete(key).onsuccess = r; }); }
-            function genPageId() { return 'page_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8); }
 
-            // 全局设置
+            function dbPut(store, key, value) {
+                return new Promise(r => { if (!db) return r();
+                    db.transaction(store, 'readwrite').objectStore(store).put(value, key).onsuccess = r; });
+            }
+
+            function dbGet(store, key) {
+                return new Promise(r => { if (!db) return r(null);
+                    db.transaction(store, 'readonly').objectStore(store).get(key).onsuccess = (e) => r(e.target.result); });
+            }
+
+            function dbGetAll(store) {
+                return new Promise(r => { if (!db) return r([]);
+                    db.transaction(store, 'readonly').objectStore(store).getAll().onsuccess = (e) => r(e.target.result || []);
+                });
+            }
+
+            function dbDelete(store, key) {
+                return new Promise(r => { if (!db) return r();
+                    db.transaction(store, 'readwrite').objectStore(store).delete(key).onsuccess = r; });
+            }
+
+            async function dbClearAll() {
+                if (!db) return;
+                const tx = db.transaction([STORE_PAGES, STORE_SETTINGS], 'readwrite');
+                tx.objectStore(STORE_PAGES).clear();
+                tx.objectStore(STORE_SETTINGS).clear();
+                return new Promise(r => tx.oncomplete = r);
+            }
+
+            // ============================================================
+            //  状态管理
+            // ============================================================
+            let saveDebounceTimer = null;
+
+            function getActivePage() { return pagesData.find(p => p.id === activePageId); }
+
             function collectGlobalSettings() {
                 return {
+                    spacing: currentSpacing,
                     titleMainSize: parseInt($('titleMainSize').value) || 26,
                     titleSubSize: parseInt($('titleSubSize').value) || 16,
                     overviewFontSize: parseFloat($('overviewFontSize').value) || 14,
@@ -1039,155 +1643,444 @@
                     overviewLineHeight: parseFloat($('overviewLineHeight').value) || 1.7,
                     toggleOverviewBorder: $('toggleOverviewBorder').checked,
                     overviewBorderColor: $('overviewBorderColor').value,
-                    cardTitleSize: parseFloat($('cardTitleSize').value) || 14,
+                    detailFontSize: parseFloat($('detailFontSize').value) || 13,
+                    detailMaxLines: parseInt($('detailMaxLines').value) || 5,
+                    detailLineHeight: parseFloat($('detailLineHeight').value) || 1.6,
+                    toggleDetailBorder: $('toggleDetailBorder').checked,
+                    detailBorderColor: $('detailBorderColor').value,
+                    toggleImageBorder: $('toggleImageBorder').checked,
+                    imageBorderColor: $('imageBorderColor').value,
+                    imageBorderRadius: parseInt($('imageBorderRadius').value) || 6,
+                    dividerColor: $('dividerColorInput').value,
+                    cardTitleSize: parseFloat($('cardTitleSize').value) || 13,
                     cardBodyRatio: parseFloat($('cardBodyRatio').value) || 0.7,
+                    cardBodyLines: parseInt($('cardBodyLines').value) || 3,
                     cardBodyLineHeight: parseFloat($('cardBodyLineHeight').value) || 1.5,
                     cardNumberColor: $('cardNumberColor').value,
                     cardTitleColor: $('cardTitleColorInput').value,
                     cardBodyColor: $('cardBodyColorInput').value,
-                    dividerColor: $('dividerColorInput').value,
+                    cardGap: parseInt($('cardGapInput').value) || 10,
+                    panelRatio: parseFloat($('panelRatioSlider').value) || 0.44,
+                    colGap: parseInt($('colGapInput').value) || 14,
+                    colTitleSize: parseFloat($('colTitleSizeInput').value) || 13,
+                    colBodyRatio: parseFloat($('colBodyRatio').value) || 0.7,
+                    colBodyLineHeight: parseFloat($('colBodyLineHeight').value) || 1.5,
+                    toggleColBorder: $('toggleColBorder').checked,
+                    colBorderColor: $('colBorderColor').value,
                 };
             }
+
             function applyGlobalSettings(gs) {
                 if (!gs) return;
-                if (gs.titleMainSize) { $('titleMainSize').value = gs.titleMainSize; setRootVar('--title-main-size', gs.titleMainSize+'px'); }
-                if (gs.titleSubSize) { $('titleSubSize').value = gs.titleSubSize; setRootVar('--title-sub-size', gs.titleSubSize+'px'); }
-                if (gs.overviewFontSize) { $('overviewFontSize').value = gs.overviewFontSize; setRootVar('--overview-size', gs.overviewFontSize+'px'); }
-                if (gs.overviewMaxLines) { $('overviewMaxLines').value = gs.overviewMaxLines; setRootVar('--overview-max-lines', gs.overviewMaxLines); }
-                if (gs.overviewLineHeight) { $('overviewLineHeight').value = gs.overviewLineHeight; setRootVar('--overview-line-height', gs.overviewLineHeight); }
+                if (gs.spacing) { currentSpacing = gs.spacing;
+                    $('spacingInput').value = gs.spacing; }
+                if (gs.titleMainSize) { $('titleMainSize').value = gs.titleMainSize;
+                    setRootVar('--title-main-size', gs.titleMainSize + 'px'); }
+                if (gs.titleSubSize) { $('titleSubSize').value = gs.titleSubSize;
+                    setRootVar('--title-sub-size', gs.titleSubSize + 'px'); }
+                if (gs.overviewFontSize) { $('overviewFontSize').value = gs.overviewFontSize;
+                    setRootVar('--overview-size', gs.overviewFontSize + 'px'); }
+                if (gs.overviewMaxLines) { $('overviewMaxLines').value = gs.overviewMaxLines;
+                    setRootVar('--overview-max-lines', gs.overviewMaxLines); }
+                if (gs.overviewLineHeight) { $('overviewLineHeight').value = gs.overviewLineHeight;
+                    setRootVar('--overview-line-height', gs.overviewLineHeight); }
                 if (gs.toggleOverviewBorder !== undefined) $('toggleOverviewBorder').checked = gs.toggleOverviewBorder;
-                if (gs.overviewBorderColor) { $('overviewBorderColor').value = gs.overviewBorderColor; setRootVar('--border-color-overview', gs.overviewBorderColor); }
-                if (gs.cardTitleSize) { $('cardTitleSize').value = gs.cardTitleSize; setRootVar('--card-title-size', gs.cardTitleSize+'px'); }
-                if (gs.cardBodyRatio) { $('cardBodyRatio').value = gs.cardBodyRatio; setRootVar('--card-body-ratio', gs.cardBodyRatio); }
-                if (gs.cardBodyLineHeight) { $('cardBodyLineHeight').value = gs.cardBodyLineHeight; setRootVar('--card-body-line-height', gs.cardBodyLineHeight); }
-                if (gs.cardNumberColor) { $('cardNumberColor').value = gs.cardNumberColor; setRootVar('--card-number-color', gs.cardNumberColor); }
-                if (gs.cardTitleColor) { $('cardTitleColorInput').value = gs.cardTitleColor; setRootVar('--card-title-color', gs.cardTitleColor); }
-                if (gs.cardBodyColor) { $('cardBodyColorInput').value = gs.cardBodyColor; setRootVar('--card-body-color', gs.cardBodyColor); }
+                if (gs.overviewBorderColor) { $('overviewBorderColor').value = gs.overviewBorderColor;
+                    setRootVar('--border-color-overview', gs.overviewBorderColor); }
+                if (gs.detailFontSize) { $('detailFontSize').value = gs.detailFontSize;
+                    setRootVar('--detail-size', gs.detailFontSize + 'px'); }
+                if (gs.detailMaxLines) { $('detailMaxLines').value = gs.detailMaxLines;
+                    setRootVar('--detail-max-lines', gs.detailMaxLines); }
+                if (gs.detailLineHeight) { $('detailLineHeight').value = gs.detailLineHeight;
+                    setRootVar('--detail-line-height', gs.detailLineHeight); }
+                if (gs.toggleDetailBorder !== undefined) $('toggleDetailBorder').checked = gs.toggleDetailBorder;
+                if (gs.detailBorderColor) { $('detailBorderColor').value = gs.detailBorderColor;
+                    setRootVar('--border-color-detail', gs.detailBorderColor); }
+                if (gs.toggleImageBorder !== undefined) $('toggleImageBorder').checked = gs.toggleImageBorder;
+                if (gs.imageBorderColor) { $('imageBorderColor').value = gs.imageBorderColor;
+                    setRootVar('--border-color-image', gs.imageBorderColor); }
+                if (gs.imageBorderRadius) { $('imageBorderRadius').value = gs.imageBorderRadius;
+                    setRootVar('--border-radius-image', gs.imageBorderRadius + 'px'); }
                 if (gs.dividerColor) $('dividerColorInput').value = gs.dividerColor;
-                $('ratioDisplay').textContent = (parseFloat($('cardBodyRatio').value)||0.7).toFixed(2);
-                applyOverviewBorder();
-                updateOverviewMaxHeight();
-                $('dividerColorInput').dispatchEvent(new Event('input'));
+                if (gs.cardTitleSize) { $('cardTitleSize').value = gs.cardTitleSize;
+                    setRootVar('--card-title-size', gs.cardTitleSize + 'px'); }
+                if (gs.cardBodyRatio) { $('cardBodyRatio').value = gs.cardBodyRatio;
+                    setRootVar('--card-body-ratio', gs.cardBodyRatio); }
+                if (gs.cardBodyLines) { $('cardBodyLines').value = gs.cardBodyLines;
+                    setRootVar('--card-body-lines', gs.cardBodyLines); }
+                if (gs.cardBodyLineHeight) { $('cardBodyLineHeight').value = gs.cardBodyLineHeight;
+                    setRootVar('--card-body-line-height', gs.cardBodyLineHeight); }
+                if (gs.cardNumberColor) { $('cardNumberColor').value = gs.cardNumberColor;
+                    setRootVar('--card-number-color', gs.cardNumberColor); }
+                if (gs.cardTitleColor) { $('cardTitleColorInput').value = gs.cardTitleColor;
+                    setRootVar('--card-title-color', gs.cardTitleColor); }
+                if (gs.cardBodyColor) { $('cardBodyColorInput').value = gs.cardBodyColor;
+                    setRootVar('--card-body-color', gs.cardBodyColor); }
+                if (gs.cardGap) { $('cardGapInput').value = gs.cardGap;
+                    setRootVar('--card-gap', gs.cardGap + 'px'); }
+                if (gs.panelRatio) { $('panelRatioSlider').value = gs.panelRatio;
+                    setRootVar('--panel-ratio', gs.panelRatio); }
+                if (gs.colGap) { $('colGapInput').value = gs.colGap;
+                    setRootVar('--col-gap', gs.colGap + 'px'); }
+                if (gs.colTitleSize) { $('colTitleSizeInput').value = gs.colTitleSize;
+                    setRootVar('--col-title-size', gs.colTitleSize + 'px'); }
+                if (gs.colBodyRatio) { $('colBodyRatio').value = gs.colBodyRatio;
+                    setRootVar('--col-body-ratio', gs.colBodyRatio); }
+                if (gs.colBodyLineHeight) { $('colBodyLineHeight').value = gs.colBodyLineHeight;
+                    setRootVar('--col-body-line-height', gs.colBodyLineHeight); }
+                if (gs.toggleColBorder !== undefined) $('toggleColBorder').checked = gs.toggleColBorder;
+                if (gs.colBorderColor) $('colBorderColor').value = gs.colBorderColor;
+                $('spacingDisplay').textContent = currentSpacing + 'px';
+                $('ratioDisplay').textContent = (parseFloat($('cardBodyRatio').value) || 0.7).toFixed(2);
+                $('colRatioDisplay').textContent = (parseFloat($('colBodyRatio').value) || 0.7).toFixed(2);
+                $('ratioVal').textContent = (parseFloat($('panelRatioSlider').value) || 0.44).toFixed(2);
             }
 
-            // 页面数据
             function collectCurrentPageData() {
-                const cards = [];
-                $('cardList').querySelectorAll('.card-item').forEach(item => cards.push({
-                    num: item.querySelector('.card-number')?.textContent?.trim() || '',
-                    title: item.querySelector('.card-title')?.textContent?.trim() || '',
-                    body: item.querySelector('.card-body')?.innerText?.trim() || ''
-                }));
-                return {
-                    titleNumber: $('titleNumber').textContent.trim(),
-                    titleMain: $('titleMain').textContent.trim(),
-                    titleSub: $('titleSub').textContent.trim(),
-                    overviewHTML: $('overviewContent').innerHTML,
-                    layout: currentLayout,
-                    cardGap: cardGap,
-                    cards: cards.length ? cards : JSON.parse(JSON.stringify(defaultCards))
-                };
+                const tpl = currentTemplate;
+                const data = { template: tpl };
+                const numMap = { v1: 't1Num', v2: 't2Num', v3: 't3Num', v4: 't4Num', v5: 't5Num' };
+                const mainMap = { v1: 't1Main', v2: 't2Main', v3: 't3Main', v4: 't4Main', v5: 't5Main' };
+                const subMap = { v1: 't1Sub', v2: 't2Sub', v3: 't3Sub', v4: 't4Sub', v5: 't5Sub' };
+                const ovMap = { v1: 'ovContent1', v2: 'ovContent2', v3: 'ovContent3', v4: 'ovContent4', v5: 'ovContent5' };
+                data.titleNumber = $(numMap[tpl])?.textContent?.trim() || '';
+                data.titleMain = $(mainMap[tpl])?.textContent?.trim() || '';
+                data.titleSub = $(subMap[tpl])?.textContent?.trim() || '';
+                data.overviewHTML = $(ovMap[tpl])?.innerHTML || '';
+                if (tpl !== 'v4' && tpl !== 'v5') {
+                    const capMap = { v1: 'cap1', v2: 'cap2', v3: 'cap3' };
+                    const imgMap = { v1: 'mainImage1', v2: 'mainImage2', v3: 'mainImage3' };
+                    data.caption = $(capMap[tpl])?.textContent?.trim() || '';
+                    data.imageSrc = $(imgMap[tpl])?.src || '';
+                }
+                if (tpl === 'v2') {
+                    data.cards = [];
+                    $('contentPanel')?.querySelectorAll('.content-card').forEach(c => data.cards.push({
+                        num: c.querySelector('.card-number')?.textContent?.trim() || '',
+                        title: c.querySelector('.card-title')?.textContent?.trim() || '',
+                        bodyHTML: c.querySelector('.card-body')?.innerHTML || ''
+                    }));
+                }
+                if (tpl === 'v3') data.detailHTML = $('detailContentV3')?.innerHTML || '';
+                if (tpl === 'v4') {
+                    data.cols = [];
+                    $('multiColRow')?.querySelectorAll('.multi-col-group').forEach(g => data.cols.push({
+                        title: g.querySelector('.col-body-title')?.textContent?.trim() || '',
+                        bodyHTML: g.querySelector('.col-body-text')?.innerHTML || '',
+                        caption: g.querySelector('.image-caption')?.textContent?.trim() || '',
+                        imgSrc: g.querySelector('.image-container img')?.src || defaultImgSrcSmall
+                    }));
+                }
+                if (tpl === 'v5') {
+                    data.cards = [];
+                    $('cardListV5')?.querySelectorAll('.card-item').forEach(c => data.cards.push({
+                        num: c.querySelector('.card-number')?.textContent?.trim() || '',
+                        title: c.querySelector('.card-title')?.textContent?.trim() || '',
+                        bodyHTML: c.querySelector('.card-body')?.innerHTML || ''
+                    }));
+                }
+                return data;
             }
+
+            function ensureDefaultData(tpl, data) {
+                const defaults = defaultTemplateData[tpl];
+                if (!data) data = {};
+                if (!data.titleNumber) data.titleNumber = defaults.titleNumber;
+                if (!data.titleMain) data.titleMain = defaults.titleMain;
+                if (!data.titleSub) data.titleSub = defaults.titleSub;
+                if (!data.overviewHTML) data.overviewHTML = defaults.overviewHTML;
+                if (tpl !== 'v4' && tpl !== 'v5') {
+                    if (!data.caption) data.caption = defaults.caption;
+                    if (!data.imageSrc) data.imageSrc = defaults.imageSrc;
+                }
+                if (tpl === 'v2' || tpl === 'v5') {
+                    if (!data.cards || data.cards.length === 0) data.cards = defaults.cards.map(c => ({ ...c }));
+                }
+                if (tpl === 'v3') { if (!data.detailHTML) data.detailHTML = defaults.detailHTML; }
+                if (tpl === 'v4') { if (!data.cols || data.cols.length === 0) data.cols = defaults.cols.map(c => ({ ...c })); }
+                return data;
+            }
+
             function applyPageData(data) {
                 if (!data) return;
-                if (data.titleNumber) $('titleNumber').textContent = data.titleNumber;
-                if (data.titleMain) $('titleMain').textContent = data.titleMain;
-                if (data.titleSub) $('titleSub').textContent = data.titleSub;
-                if (data.overviewHTML) $('overviewContent').innerHTML = data.overviewHTML;
-                if (data.layout) { currentLayout = data.layout; $('layoutSelect').value = data.layout; }
-                if (data.cardGap !== undefined) { cardGap = data.cardGap; $('cardGapInput').value = data.cardGap; }
-                const cards = (data.cards && data.cards.length) ? data.cards : JSON.parse(JSON.stringify(defaultCards));
-                renderCards(cards);
-                updateLayout();
-                applyOverviewBorder();
-                updateOverviewMaxHeight();
-            }
-
-            function renderCards(cardsOverride) {
-                const cards = cardsOverride || [];
-                const list = $('cardList');
-                list.innerHTML = '';
-                const cardTitleSize = parseFloat(getRootVar('--card-title-size').replace('px','')) || 14;
-                const cardBodyRatio = parseFloat(getRootVar('--card-body-ratio')) || 0.7;
-                setRootVar('--card-body-size', Math.round(cardTitleSize * cardBodyRatio * 10)/10 + 'px');
-                cards.forEach((c, i) => {
-                    const item = document.createElement('div');
-                    item.className = 'card-item';
-                    item.setAttribute('data-card-idx', i);
-                    item.innerHTML = `<button class="card-delete" data-delete="${i}" title="删除卡片">✕</button><div class="card-header"><span class="card-number" contenteditable="true">${c.num||''}</span><span class="card-title" contenteditable="true">${c.title||''}</span></div><div class="card-body" contenteditable="true">${c.body||''}</div>`;
-                    list.appendChild(item);
-                });
-                list.querySelectorAll('.card-delete').forEach(btn => {
-                    btn.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        deleteCard(parseInt(this.getAttribute('data-delete')));
+                const tpl = data.template || currentTemplate;
+                const numMap = { v1: 't1Num', v2: 't2Num', v3: 't3Num', v4: 't4Num', v5: 't5Num' };
+                const mainMap = { v1: 't1Main', v2: 't2Main', v3: 't3Main', v4: 't4Main', v5: 't5Main' };
+                const subMap = { v1: 't1Sub', v2: 't2Sub', v3: 't3Sub', v4: 't4Sub', v5: 't5Sub' };
+                const ovMap = { v1: 'ovContent1', v2: 'ovContent2', v3: 'ovContent3', v4: 'ovContent4', v5: 'ovContent5' };
+                if (data.titleNumber) $(numMap[tpl]).textContent = data.titleNumber;
+                if (data.titleMain) $(mainMap[tpl]).textContent = data.titleMain;
+                if (data.titleSub) $(subMap[tpl]).textContent = data.titleSub;
+                if (data.overviewHTML) $(ovMap[tpl]).innerHTML = data.overviewHTML;
+                if (tpl !== 'v4' && tpl !== 'v5') {
+                    const capMap = { v1: 'cap1', v2: 'cap2', v3: 'cap3' };
+                    const imgMap = { v1: 'mainImage1', v2: 'mainImage2', v3: 'mainImage3' };
+                    if (data.caption) $(capMap[tpl]).textContent = data.caption;
+                    if (data.imageSrc) {
+                        const img = $(imgMap[tpl]);
+                        if (img) { img.src = data.imageSrc;
+                            img.style.display = data.imageSrc.includes('data:image/svg+xml') ? 'none' : 'block'; }
+                        const ph = $(imgMap[tpl])?.parentElement?.querySelector('.image-placeholder');
+                        if (ph) ph.style.display = data.imageSrc.includes('data:image/svg+xml') ? 'block' : 'none';
+                    }
+                }
+                if (tpl === 'v2' && data.cards && data.cards.length) {
+                    $('cardCountInput').value = data.cards.length;
+                    const panel = $('contentPanel');
+                    panel.innerHTML = '';
+                    data.cards.forEach(d => {
+                        const card = document.createElement('div');
+                        card.className = 'content-card';
+                        card.innerHTML =
+                            `<div class="card-header"><span class="card-number" contenteditable="true">${d.num||''}</span><span class="card-title" contenteditable="true">${d.title||''}</span></div><div class="card-body" contenteditable="true">${d.bodyHTML||''}</div>`;
+                        panel.appendChild(card);
                     });
-                });
-                $('cardCountDisplay').textContent = cards.length + '张';
-                $('ratioDisplay').textContent = cardBodyRatio.toFixed(2);
-            }
-            function addCard() {
-                const cards = getCardData();
-                if (cards.length >= 20) { showToast('最多20张卡片','warning'); return; }
-                cards.push({ num: String(cards.length+1).padStart(2,'0'), title: '新标题', body: '正文内容...' });
-                saveCurrentPageData().then(() => { renderCards(cards); showToast('已新增卡片','success'); });
-            }
-            function deleteCard(idx) {
-                const cards = getCardData();
-                if (cards.length <= 1) { showToast('至少保留1张卡片','warning'); return; }
-                cards.splice(idx, 1);
-                saveCurrentPageData().then(() => { renderCards(cards); showToast('卡片已删除','info'); });
-            }
-            function getCardData() {
-                const cards = [];
-                $('cardList').querySelectorAll('.card-item').forEach(item => cards.push({
-                    num: item.querySelector('.card-number')?.textContent?.trim() || '',
-                    title: item.querySelector('.card-title')?.textContent?.trim() || '',
-                    body: item.querySelector('.card-body')?.innerText?.trim() || ''
-                }));
-                return cards.length ? cards : JSON.parse(JSON.stringify(defaultCards));
-            }
-            function calcGridCols(count) {
-                if (count <= 2) return 2;
-                if (count <= 4) return 2;
-                if (count <= 6) return 3;
-                if (count <= 9) return 3;
-                if (count <= 12) return 4;
-                return Math.ceil(Math.sqrt(count));
-            }
-            function updateLayout() {
-                const list = $('cardList');
-                const count = getCardData().length;
-                list.classList.remove('layout-horizontal','layout-vertical','layout-grid');
-                if (currentLayout === 'horizontal') { list.classList.add('layout-horizontal'); list.style.gridTemplateColumns = ''; }
-                else if (currentLayout === 'vertical') { list.classList.add('layout-vertical'); list.style.gridTemplateColumns = ''; }
-                else { list.classList.add('layout-grid'); const cols = calcGridCols(count); setRootVar('--layout-cols', cols); list.style.gridTemplateColumns = `repeat(${cols}, 1fr)`; }
-                setRootVar('--card-gap', cardGap + 'px');
-            }
-            function applyOverviewBorder() { $('overviewArea').classList.toggle('border-visible', $('toggleOverviewBorder').checked); }
-            function updateOverviewMaxHeight() {
-                const fontSize = parseFloat(getRootVar('--overview-size').replace('px','')) || 14;
-                const lineHeight = parseFloat(getRootVar('--overview-line-height')) || 1.7;
-                const maxLines = parseInt(getRootVar('--overview-max-lines')) || 4;
-                $('overviewArea').style.maxHeight = (maxLines * fontSize * lineHeight + 14) + 'px';
-                const oc = $('overviewContent');
-                if (oc) { oc.style.webkitLineClamp = maxLines; oc.style.lineClamp = maxLines; }
+                    updateCardFonts();
+                }
+                if (tpl === 'v5' && data.cards && data.cards.length) {
+                    $('cardCountInput').value = data.cards.length;
+                    const list = $('cardListV5');
+                    list.innerHTML = '';
+                    // 默认网格布局
+                    list.className = 'card-list layout-grid';
+                    data.cards.forEach(d => {
+                        const item = document.createElement('div');
+                        item.className = 'card-item';
+                        item.innerHTML =
+                            `<div class="card-header"><span class="card-number" contenteditable="true">${d.num||''}</span><span class="card-title" contenteditable="true">${d.title||''}</span></div><div class="card-body" contenteditable="true">${d.bodyHTML||''}</div>`;
+                        list.appendChild(item);
+                    });
+                    const cols = data.cards.length <= 2 ? 2 : (data.cards.length <= 4 ? 2 : (data.cards.length <= 6 ? 3 :
+                        4));
+                    setRootVar('--layout-cols', cols);
+                    list.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                    const gap = parseInt(getRootVar('--card-gap')) || 10;
+                    list.style.gap = gap + 'px';
+                    updateCardFonts();
+                }
+                if (tpl === 'v3' && data.detailHTML) $('detailContentV3').innerHTML = data.detailHTML;
+                if (tpl === 'v4' && data.cols && data.cols.length) {
+                    $('colCountInput').value = data.cols.length;
+                    const row = $('multiColRow');
+                    row.innerHTML = '';
+                    data.cols.forEach((d, i) => {
+                        const group = document.createElement('div');
+                        group.className = 'multi-col-group border-visible';
+                        group.setAttribute('data-col-idx', i);
+                        group.innerHTML =
+                            `<div class="multi-col-figure"><div class="image-container border-visible" data-col-img="${i}"><img src="${d.imgSrc||defaultImgSrcSmall}" alt="占位图"><span class="image-placeholder" style="display:none;">点击上传</span></div><div class="image-caption" contenteditable="true">${d.caption||''}</div></div><div class="multi-col-body"><div class="col-body-title" contenteditable="true">${d.title||''}</div><div class="col-body-text" contenteditable="true">${d.bodyHTML||''}</div></div>`;
+                        row.appendChild(group);
+                    });
+                    row.querySelectorAll('.image-container').forEach(ic => {
+                        ic.addEventListener('click', function(e) {
+                            if (e.target === this || e.target === this.querySelector('img') || e
+                                .target === this.querySelector('.image-placeholder')) {
+                                activeColImageIdx = parseInt(this.getAttribute('data-col-img') || 0);
+                                $('imageUploadInput').click();
+                            }
+                        });
+                    });
+                    updateColFonts();
+                    setTimeout(updateAllFigureHeights, 150);
+                }
             }
 
-            // 页面管理
-            function getActivePage() { return pagesData.find(p => p.id === activePageId); }
             async function saveCurrentPageData() {
                 if (!activePageId) return;
                 const page = getActivePage();
                 if (!page) return;
                 page.data = collectCurrentPageData();
+                page.template = currentTemplate;
                 await dbPut(STORE_PAGES, activePageId, page);
             }
+
             async function saveAllData() {
                 await saveCurrentPageData();
                 await dbPut(STORE_SETTINGS, 'global', collectGlobalSettings());
             }
-            function debounceSave() { clearTimeout(saveDebounceTimer); saveDebounceTimer = setTimeout(saveAllData, 500); }
+
+            function debounceSave() {
+                clearTimeout(saveDebounceTimer);
+                saveDebounceTimer = setTimeout(saveAllData, 500);
+            }
+
+            // ============================================================
+            //  渲染与布局函数
+            // ============================================================
+            function getTemplateLabel(tpl) {
+                return { v1: '上文下图', v2: '左配图右多文', v3: '上文中下文图', v4: '多列图文', v5: '多文本卡片' } [tpl] || tpl;
+            }
+
+            function getTemplateIcon(tpl) {
+                return { v1: '📊', v2: '📋', v3: '📑', v4: '🗂️', v5: '🃏' } [tpl] || '📄';
+            }
+
+            function setActiveSlideOuter(tpl) {
+                ['slideOuterV1', 'slideOuterV2', 'slideOuterV3', 'slideOuterV4', 'slideOuterV5'].forEach(id => { if ($(id))
+                        $(id).classList.remove('active'); });
+                const m = { v1: 'slideOuterV1', v2: 'slideOuterV2', v3: 'slideOuterV3', v4: 'slideOuterV4',
+                    v5: 'slideOuterV5' };
+                if ($(m[tpl])) $(m[tpl]).classList.add('active');
+            }
+
+            function getActiveSlide() {
+                return $({ v1: 'slideV1', v2: 'slideV2', v3: 'slideV3', v4: 'slideV4', v5: 'slideV5' } [currentTemplate]);
+            }
+
+            function getActiveImgContainer() {
+                if (currentTemplate === 'v4') return $('multiColRow')?.children[0]?.querySelector('.image-container') || null;
+                if (currentTemplate === 'v5') return null;
+                return $({ v1: 'imgContainer1', v2: 'imgContainer2', v3: 'imgContainer3' } [currentTemplate]);
+            }
+
+            function updateSlideLabel() {
+                const idx = pagesData.findIndex(p => p.id === activePageId);
+                $('slideLabel').textContent =
+                    `📄 第${idx+1}页 · ${getTemplateLabel(currentTemplate)} · 16:9`;
+            }
+
+            function updatePanelVisibility() {
+                const showCard = currentTemplate === 'v2' || currentTemplate === 'v5';
+                $('cardSettingsGroup').style.display = showCard ? '' : 'none';
+                $('detailSettingsGroup').style.display = currentTemplate === 'v3' ? '' : 'none';
+                $('multiColSettingsGroup').style.display = currentTemplate === 'v4' ? '' : 'none';
+                $('panelRatioRow').style.display = currentTemplate === 'v2' ? '' : 'none';
+            }
+
+            function applyAllSpacings() {
+                setRootVar('--spacing', currentSpacing + 'px');
+                const slide = getActiveSlide();
+                if (slide) slide.style.paddingBottom = currentSpacing + 'px';
+                const dz = slide?.querySelector('.divider-zone');
+                if (dz) dz.style.paddingTop = dz.style.paddingBottom = currentSpacing + 'px';
+                if (currentTemplate === 'v1' || currentTemplate === 'v3') {
+                    const fg = slide?.querySelector('.figure-group');
+                    if (fg) fg.style.paddingTop = currentSpacing + 'px';
+                }
+                if (currentTemplate === 'v2') {
+                    const dr = $('detailRow');
+                    if (dr) { dr.style.paddingTop = currentSpacing + 'px';
+                        dr.style.gap = currentSpacing + 'px'; }
+                    const ratio = parseFloat(getRootVar('--panel-ratio')) || 0.44;
+                    const dl = $('detailLeft');
+                    const drr = $('detailRight');
+                    if (dl && drr) { dl.style.flex = '0 0 ' + (ratio * 100) + '%';
+                        drr.style.flex = '1 1 ' + ((1 - ratio) * 100) + '%'; }
+                }
+                if (currentTemplate === 'v3') {
+                    const da = $('detailAreaV3');
+                    if (da) da.style.marginTop = currentSpacing + 'px';
+                }
+                if (currentTemplate === 'v4') {
+                    const mcr = $('multiColRow');
+                    if (mcr) mcr.style.paddingTop = currentSpacing + 'px';
+                }
+                if (currentTemplate === 'v5') {
+                    const ccl = $('cardListV5')?.parentElement;
+                    if (ccl) ccl.style.paddingTop = currentSpacing + 'px';
+                }
+                $('spacingDisplay').textContent = currentSpacing + 'px';
+            }
+
+            function updateOverviewMaxHeight() {
+                const fs = parseFloat(getRootVar('--overview-size').replace('px', '')) || 14;
+                const lh = parseFloat(getRootVar('--overview-line-height')) || 1.7;
+                const ml = parseInt(getRootVar('--overview-max-lines')) || 4;
+                const oa = getActiveSlide()?.querySelector('.overview-area');
+                if (oa) oa.style.maxHeight = (ml * fs * lh + 14) + 'px';
+                const oc = oa?.querySelector('.overview-content');
+                if (oc) { oc.style.webkitLineClamp = ml;
+                    oc.style.lineClamp = ml; }
+                if (currentTemplate === 'v4') setTimeout(updateAllFigureHeights, 80);
+            }
+
+            function updateDetailMaxHeight() {
+                if (currentTemplate !== 'v3') return;
+                const fs = parseFloat(getRootVar('--detail-size').replace('px', '')) || 13;
+                const lh = parseFloat(getRootVar('--detail-line-height')) || 1.6;
+                const ml = parseInt(getRootVar('--detail-max-lines')) || 5;
+                const da = $('detailAreaV3');
+                if (da) da.style.maxHeight = (ml * fs * lh + 14) + 'px';
+                const dc = $('detailContentV3');
+                if (dc) { dc.style.webkitLineClamp = ml;
+                    dc.style.lineClamp = ml; }
+            }
+
+            function updateImageInfo() {
+                const ic = getActiveImgContainer();
+                if (ic) $('imageSizeDisplay').textContent =
+                    `宽: ${Math.round(ic.getBoundingClientRect().width)} | 高: ${Math.round(ic.getBoundingClientRect().height)}`;
+                else $('imageSizeDisplay').textContent = '宽: -- | 高: --';
+            }
+
+            function applyBorderVisibility() {
+                const oa = getActiveSlide()?.querySelector('.overview-area');
+                if (oa) oa.classList.toggle('border-visible', $('toggleOverviewBorder').checked);
+                if (currentTemplate === 'v4') {
+                    $('multiColRow')?.querySelectorAll('.multi-col-group').forEach(g =>
+                        g.classList.toggle('border-visible', $('toggleColBorder').checked));
+                    $('multiColRow')?.querySelectorAll('.image-container').forEach(ic =>
+                        ic.classList.toggle('border-visible', $('toggleImageBorder').checked));
+                } else if (currentTemplate !== 'v5') {
+                    getActiveImgContainer()?.classList.toggle('border-visible', $('toggleImageBorder').checked);
+                }
+                if (currentTemplate === 'v3') $('detailAreaV3')?.classList.toggle('border-visible', $('toggleDetailBorder')
+                    .checked);
+            }
+
+            function updateColFonts() {
+                const ts = parseFloat(getRootVar('--col-title-size').replace('px', '')) || 13;
+                const r = parseFloat(getRootVar('--col-body-ratio')) || 0.7;
+                setRootVar('--col-body-size', Math.round(ts * r * 10) / 10 + 'px');
+                $('colRatioDisplay').textContent = r.toFixed(2);
+            }
+
+            function updateCardFonts() {
+                const ts = parseFloat(getRootVar('--card-title-size').replace('px', '')) || 13;
+                const r = parseFloat(getRootVar('--card-body-ratio')) || 0.7;
+                setRootVar('--card-body-size', Math.round(ts * r * 10) / 10 + 'px');
+                $('ratioDisplay').textContent = r.toFixed(2);
+                // 更新卡片间距
+                const gap = parseInt(getRootVar('--card-gap')) || 10;
+                const lists = document.querySelectorAll('.card-list');
+                lists.forEach(l => l.style.gap = gap + 'px');
+            }
+
+            function updateAllFigureHeights() {
+                if (currentTemplate !== 'v4') return;
+                const row = $('multiColRow');
+                if (!row) return;
+                const groups = row.querySelectorAll('.multi-col-group');
+                if (!groups.length) return;
+                let minFigH = Infinity;
+                const figHs = [];
+                groups.forEach(g => {
+                    const fig = g.querySelector('.multi-col-figure');
+                    if (fig) {
+                        const h = fig.getBoundingClientRect().height;
+                        figHs.push({ el: fig, h });
+                        if (h < minFigH) minFigH = h;
+                    }
+                });
+                if (minFigH > 0 && minFigH < Infinity) figHs.forEach(f => { f.el.style.flexGrow = '0';
+                    f.el.style.height = minFigH + 'px'; });
+                let maxBodyH = 0;
+                const bodyHs = [];
+                groups.forEach(g => {
+                    const body = g.querySelector('.multi-col-body');
+                    if (body) {
+                        const h = body.getBoundingClientRect().height;
+                        bodyHs.push({ el: body, h });
+                        if (h > maxBodyH) maxBodyH = h;
+                    }
+                });
+                if (maxBodyH > 0) bodyHs.forEach(b => b.el.style.height = maxBodyH + 'px');
+                updateImageInfo();
+            }
+
+            // ============================================================
+            //  页面管理
+            // ============================================================
             function renderPageTabs() {
                 const bar = $('pageTabsBar');
                 bar.querySelectorAll('.page-tab').forEach(t => t.remove());
@@ -1195,133 +2088,441 @@
                     const tab = document.createElement('div');
                     tab.className = 'page-tab' + (page.id === activePageId ? ' active' : '');
                     tab.setAttribute('data-page-id', page.id);
-                    tab.innerHTML = `<span class="tab-icon">📄</span><span class="tab-name">${page.data?.titleMain || '未命名'}</span><span class="tab-delete" data-delete="${page.id}">✕</span>`;
+                    tab.innerHTML =
+                        `<span class="tab-icon">${getTemplateIcon(page.template)}</span><span class="tab-name">${getTemplateLabel(page.template)}</span><span class="tab-delete" data-delete="${page.id}">✕</span>`;
                     tab.addEventListener('click', function(e) {
-                        if (e.target.classList.contains('tab-delete')) { e.stopPropagation(); deletePage(page.id); return; }
+                        if (e.target.classList.contains('tab-delete')) { e.stopPropagation();
+                            deletePage(page.id); return; }
                         switchToPage(page.id);
                     });
                     bar.insertBefore(tab, $('btnAddPage'));
                 });
                 updateSlideLabel();
             }
+
             async function switchToPage(pageId) {
                 if (pageId === activePageId) return;
                 await saveCurrentPageData();
                 const page = pagesData.find(p => p.id === pageId);
                 if (!page) return;
                 activePageId = pageId;
-                applyPageData(page.data);
-                updateLayout();
+                currentTemplate = page.template || 'v2';
+                setActiveSlideOuter(currentTemplate);
+                $('templateSelect').value = currentTemplate;
+                applyPageData(ensureDefaultData(currentTemplate, page.data));
+                applyAllSpacings();
+                applyGlobalSettings(collectGlobalSettings());
+                updateOverviewMaxHeight();
+                if (currentTemplate === 'v3') updateDetailMaxHeight();
+                applyBorderVisibility();
+                updatePanelVisibility();
+                if (currentTemplate === 'v4') { updateColFonts();
+                    setTimeout(updateAllFigureHeights, 200); }
+                if (currentTemplate === 'v2' || currentTemplate === 'v5') updateCardFonts();
+                updateImageInfo();
                 renderPageTabs();
+                updateSlideLabel();
+                $('dividerColorInput').dispatchEvent(new Event('input'));
                 debounceSave();
             }
-            async function createNewPage() {
+
+            async function createNewPage(templateType) {
                 await saveCurrentPageData();
                 const newId = genPageId();
-                const newData = JSON.parse(JSON.stringify(defaultPageData));
-                const newPage = { id: newId, data: newData };
+                const defaultData = JSON.parse(JSON.stringify(defaultTemplateData[templateType]));
+                const newPage = { id: newId, template: templateType, data: defaultData };
                 pagesData.push(newPage);
                 await dbPut(STORE_PAGES, newId, newPage);
                 activePageId = newId;
-                applyPageData(newData);
-                updateLayout();
+                currentTemplate = templateType;
+                setActiveSlideOuter(templateType);
+                $('templateSelect').value = templateType;
+                applyPageData(defaultData);
+                applyAllSpacings();
+                applyGlobalSettings(collectGlobalSettings());
+                updateOverviewMaxHeight();
+                if (templateType === 'v3') updateDetailMaxHeight();
+                applyBorderVisibility();
+                updatePanelVisibility();
+                if (templateType === 'v4') { updateColFonts();
+                    setTimeout(updateAllFigureHeights, 200); }
+                if (templateType === 'v2' || templateType === 'v5') updateCardFonts();
+                updateImageInfo();
                 renderPageTabs();
+                updateSlideLabel();
+                $('dividerColorInput').dispatchEvent(new Event('input'));
+                $('addPageMenu').classList.remove('active');
+                showToast('已创建新页面：' + getTemplateLabel(templateType), 'success');
                 debounceSave();
-                showToast('已创建新页面','success');
             }
+
             async function deletePage(pageId) {
-                if (pagesData.length <= 1) { showToast('至少保留一个页面','warning'); return; }
+                if (pagesData.length <= 1) { showToast('至少保留一个页面', 'error'); return; }
                 const idx = pagesData.findIndex(p => p.id === pageId);
                 if (idx === -1) return;
                 await dbDelete(STORE_PAGES, pageId);
                 pagesData.splice(idx, 1);
                 if (pageId === activePageId) {
-                    const newActive = pagesData[Math.min(idx, pagesData.length-1)];
+                    const newActive = pagesData[Math.min(idx, pagesData.length - 1)];
                     activePageId = newActive.id;
-                    applyPageData(newActive.data);
-                    updateLayout();
+                    currentTemplate = newActive.template;
+                    setActiveSlideOuter(currentTemplate);
+                    $('templateSelect').value = currentTemplate;
+                    applyPageData(ensureDefaultData(currentTemplate, newActive.data));
+                    applyAllSpacings();
+                    applyGlobalSettings(collectGlobalSettings());
+                    updateOverviewMaxHeight();
+                    if (currentTemplate === 'v3') updateDetailMaxHeight();
+                    applyBorderVisibility();
+                    updatePanelVisibility();
+                    if (currentTemplate === 'v4') { updateColFonts();
+                        setTimeout(updateAllFigureHeights, 200); }
+                    if (currentTemplate === 'v2' || currentTemplate === 'v5') updateCardFonts();
+                    updateImageInfo();
                 }
                 renderPageTabs();
+                updateSlideLabel();
                 debounceSave();
-                showToast('页面已删除','info');
-            }
-            function updateSlideLabel() {
-                const idx = pagesData.findIndex(p => p.id === activePageId);
-                const page = getActivePage();
-                $('slideLabel').textContent = `📄 第${idx+1}页 · ${page?.data?.titleMain || '多文本卡片'} · 16:9`;
+                showToast('页面已删除', 'info');
             }
 
-            // 导入导出JSON
-            function exportAllJSON() {
-                const exportData = {
-                    settings: collectGlobalSettings(),
-                    pages: pagesData.map(p => ({ id: p.id, data: p.data }))
-                };
-                const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url; a.download = 'ppt-pages-backup.json'; a.click();
-                URL.revokeObjectURL(url);
-                showToast('导出成功！','success');
+            // ============================================================
+            //  大纲视图
+            // ============================================================
+            function buildOutlineText() {
+                const lines = [];
+                const slide = getActiveSlide();
+                lines.push('[标号]' + (slide?.querySelector('.title-number')?.textContent?.trim() || ''));
+                lines.push('[主标题]' + (slide?.querySelector('.title-main')?.textContent?.trim() || ''));
+                lines.push('[子标题]' + (slide?.querySelector('.title-sub')?.textContent?.trim() || ''));
+                lines.push('[概述]' + (slide?.querySelector('.overview-content')?.innerText?.trim() || ''));
+                if (currentTemplate === 'v4') {
+                    $('multiColRow')?.querySelectorAll('.multi-col-group').forEach((g, i) => {
+                        lines.push('[列' + (i + 1) + '标题]' + (g.querySelector('.col-body-title')?.textContent?.trim() ||
+                        ''));
+                        lines.push('[列' + (i + 1) + '正文]' + (g.querySelector('.col-body-text')?.innerText?.trim() ||
+                        ''));
+                        lines.push('[列' + (i + 1) + '图示说明]' + (g.querySelector('.image-caption')?.textContent
+                            ?.trim() || ''));
+                    });
+                } else if (currentTemplate !== 'v5') {
+                    lines.push('[图示说明]' + (slide?.querySelector('.image-caption')?.textContent?.trim() || ''));
+                }
+                if (currentTemplate === 'v3') lines.push('[详述]' + ($('detailContentV3')?.innerText?.trim() || ''));
+                const targetCards = currentTemplate === 'v2' ? $('contentPanel') : (currentTemplate === 'v5' ? $(
+                    'cardListV5') : null);
+                if (targetCards) {
+                    targetCards.querySelectorAll('.card-item, .content-card').forEach((card, i) => {
+                        const prefix = currentTemplate === 'v2' ? '组' : '组';
+                        lines.push('[' + prefix + (i + 1) + '标号]' + (card.querySelector('.card-number')?.textContent
+                            ?.trim() || ''));
+                        lines.push('[' + prefix + (i + 1) + '标题]' + (card.querySelector('.card-title')?.textContent
+                            ?.trim() || ''));
+                        lines.push('[' + prefix + (i + 1) + '正文]' + (card.querySelector('.card-body')?.innerText
+                            ?.trim() || ''));
+                    });
+                }
+                return lines.join('\n');
             }
-            function importAllJSON(file) {
-                const reader = new FileReader();
-                reader.onload = async function(e) {
-                    try {
-                        const data = JSON.parse(e.target.result);
-                        if (!data.pages || !Array.isArray(data.pages) || data.pages.length === 0) {
-                            throw new Error('无效数据：缺少页面数组');
-                        }
-                        // 清除现有数据
-                        for (const p of pagesData) {
-                            await dbDelete(STORE_PAGES, p.id).catch(() => {});
-                        }
-                        if (data.settings) {
-                            applyGlobalSettings(data.settings);
-                            await dbPut(STORE_SETTINGS, 'global', data.settings);
-                        }
-                        pagesData = [];
-                        const pagePromises = data.pages.map(p => {
-                            const page = { id: p.id || genPageId(), data: p.data };
-                            return dbPut(STORE_PAGES, page.id, page).then(() => page);
-                        });
-                        const savedPages = await Promise.all(pagePromises);
-                        pagesData = savedPages;
-                        activePageId = pagesData[0].id;
-                        applyPageData(pagesData[0].data);
-                        updateLayout();
-                        renderPageTabs();
-                        await saveAllData();
-                        showToast('导入成功！已恢复 '+pagesData.length+' 个页面','success');
-                    } catch(err) {
-                        showToast('导入失败：'+err.message,'error');
-                        console.error(err);
+
+            function parseOutlineText(text) {
+                const result = { number: '', mainTitle: '', subTitle: '', overview: '', caption: '', detail: '', cards: [],
+                    cols: [] };
+                const lines = text.split('\n');
+                let currentKey = null,
+                    buffer = [];
+                const markers = ['[标号]', '[主标题]', '[子标题]', '[概述]', '[图示说明]', '[详述]'];
+                for (let i = 1; i <= 8; i++) markers.push('[组' + i + '标号]', '[组' + i + '标题]', '[组' + i + '正文]');
+                for (let i = 1; i <= 5; i++) markers.push('[列' + i + '标题]', '[列' + i + '正文]', '[列' + i + '图示说明]');
+                for (const line of lines) {
+                    let found = null,
+                        idx = -1,
+                        cont = '';
+                    for (const m of markers) {
+                        const i = line.indexOf(m);
+                        if (i !== -1 && (found === null || i < idx)) { found = m;
+                            idx = i;
+                            cont = line.substring(i + m.length); }
                     }
-                };
-                reader.readAsText(file);
+                    if (found) {
+                        if (currentKey && buffer.length) result[currentKey] = buffer.join('\n').trim();
+                        buffer = [];
+                        currentKey = found.replace(/[\[\]]/g, '');
+                        const km = { '标号': 'number', '主标题': 'mainTitle', '子标题': 'subTitle', '概述': 'overview',
+                            '图示说明': 'caption', '详述': 'detail' };
+                        currentKey = km[currentKey] || currentKey;
+                        if (cont) buffer.push(cont);
+                    } else if (currentKey) buffer.push(line);
+                }
+                if (currentKey && buffer.length) result[currentKey] = buffer.join('\n').trim();
+                const cardMap = {},
+                    colMap = {};
+                for (const [k, v] of Object.entries(result)) {
+                    const cm = k.match(/^组(\d+)(标号|标题|正文)$/);
+                    if (cm) {
+                        const idx = parseInt(cm[1]) - 1;
+                        if (!cardMap[idx]) cardMap[idx] = { num: '', title: '', body: '' };
+                        cardMap[idx][cm[2] === '标号' ? 'num' : cm[2] === '标题' ? 'title' : 'body'] = v;
+                        delete result[k];
+                    }
+                    const clm = k.match(/^列(\d+)(标题|正文|图示说明)$/);
+                    if (clm) {
+                        const idx = parseInt(clm[1]) - 1;
+                        if (!colMap[idx]) colMap[idx] = { title: '', body: '', caption: '', imgSrc: defaultImgSrcSmall };
+                        colMap[idx][clm[2] === '标题' ? 'title' : clm[2] === '正文' ? 'body' : 'caption'] = v;
+                        delete result[k];
+                    }
+                }
+                result.cards = Object.values(cardMap);
+                result.cols = Object.values(colMap);
+                return result;
             }
 
-            // 浮动颜色选择器
+            function applyOutlineToSlide(parsed) {
+                const slide = getActiveSlide();
+                if (parsed.number) { const el = slide?.querySelector('.title-number'); if (el) el.textContent = parsed
+                        .number; }
+                if (parsed.mainTitle) { const el = slide?.querySelector('.title-main'); if (el) el.textContent = parsed
+                        .mainTitle; }
+                if (parsed.subTitle) { const el = slide?.querySelector('.title-sub'); if (el) el.textContent = parsed
+                        .subTitle; }
+                if (parsed.overview) { const el = slide?.querySelector('.overview-content'); if (el) el.innerText = parsed
+                        .overview; }
+                if (parsed.caption && currentTemplate !== 'v4' && currentTemplate !== 'v5') {
+                    const el = slide?.querySelector('.image-caption');
+                    if (el) el.textContent = parsed.caption;
+                }
+                if (parsed.detail && currentTemplate === 'v3') $('detailContentV3').innerText = parsed.detail;
+                if ((currentTemplate === 'v2' || currentTemplate === 'v5') && parsed.cards.length) {
+                    $('cardCountInput').value = parsed.cards.length;
+                    const target = currentTemplate === 'v2' ? $('contentPanel') : $('cardListV5');
+                    if (target) {
+                        target.innerHTML = '';
+                        parsed.cards.forEach(d => {
+                            const card = document.createElement('div');
+                            card.className = currentTemplate === 'v2' ? 'content-card' : 'card-item';
+                            card.innerHTML =
+                                `<div class="card-header"><span class="card-number" contenteditable="true">${d.num||''}</span><span class="card-title" contenteditable="true">${d.title||''}</span></div><div class="card-body" contenteditable="true">${d.body||''}</div>`;
+                            target.appendChild(card);
+                        });
+                        if (currentTemplate === 'v5') {
+                            const list = $('cardListV5');
+                            list.className = 'card-list layout-grid';
+                            const cols = parsed.cards.length <= 2 ? 2 : (parsed.cards.length <= 4 ? 2 : (parsed.cards
+                                .length <= 6 ? 3 : 4));
+                            setRootVar('--layout-cols', cols);
+                            list.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                        }
+                        updateCardFonts();
+                    }
+                }
+                if (currentTemplate === 'v4' && parsed.cols.length) {
+                    $('colCountInput').value = parsed.cols.length;
+                    const row = $('multiColRow');
+                    row.innerHTML = '';
+                    parsed.cols.forEach((d, i) => {
+                        const group = document.createElement('div');
+                        group.className = 'multi-col-group border-visible';
+                        group.innerHTML =
+                            `<div class="multi-col-figure"><div class="image-container border-visible"><img src="${d.imgSrc||defaultImgSrcSmall}" alt="占位图"></div><div class="image-caption" contenteditable="true">${d.caption||''}</div></div><div class="multi-col-body"><div class="col-body-title" contenteditable="true">${d.title||''}</div><div class="col-body-text" contenteditable="true">${d.body||''}</div></div>`;
+                        row.appendChild(group);
+                    });
+                    updateColFonts();
+                    setTimeout(updateAllFigureHeights, 200);
+                }
+                updateOverviewMaxHeight();
+                if (currentTemplate === 'v3') updateDetailMaxHeight();
+                debounceSave();
+            }
+
+            // ============================================================
+            //  导出 / 导入
+            // ============================================================
+            async function exportAllData() {
+                await saveAllData();
+                const allPages = await dbGetAll(STORE_PAGES);
+                const gs = await dbGet(STORE_SETTINGS, 'global');
+                const obj = {
+                    version: '1.0',
+                    exportDate: new Date().toISOString(),
+                    globalSettings: gs || collectGlobalSettings(),
+                    pages: allPages || [],
+                    activePageId
+                };
+                const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'PPT数据备份_' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.json';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                showToast('导出成功！共' + (allPages?.length || 0) + '页', 'success');
+            }
+
+            async function importDataFromFile(file) {
+                try {
+                    const text = await file.text();
+                    const obj = JSON.parse(text);
+                    if (!obj.pages || !Array.isArray(obj.pages)) throw new Error('无效数据');
+                    await dbClearAll();
+                    if (obj.globalSettings) await dbPut(STORE_SETTINGS, 'global', obj.globalSettings);
+                    for (const p of obj.pages) {
+                        if (!p.id) p.id = genPageId();
+                        if (!p.template) p.template = 'v2';
+                        p.data = ensureDefaultData(p.template, p.data);
+                        await dbPut(STORE_PAGES, p.id, p);
+                    }
+                    showToast('导入成功！即将刷新...', 'success');
+                    setTimeout(() => location.reload(), 1200);
+                } catch (e) {
+                    showToast('导入失败：' + e.message, 'error');
+                }
+            }
+
+            // ============================================================
+            //  PPTX 导出（单页 & 全部）
+            // ============================================================
+            async function downloadSinglePptx() {
+                if (isGeneratingPptx) return;
+                isGeneratingPptx = true;
+                const btn = $('downloadPptxBtn');
+                btn.disabled = true;
+                btn.textContent = '⏳ 生成中...';
+                document.querySelectorAll('[contenteditable="true"]').forEach(el => el.blur());
+                await new Promise(r => setTimeout(r, 200));
+                try {
+                    const canvas = await html2canvas(document.querySelector('.slide-outer.active'), { scale: 3,
+                        useCORS: true, allowTaint: true, backgroundColor: null, logging: false });
+                    const pptx = new PptxGenJS();
+                    pptx.layout = 'LAYOUT_WIDE';
+                    pptx.addSlide().addImage({ data: canvas.toDataURL('image/png'), x: 0, y: 0, w: '100%', h: '100%' });
+                    await pptx.writeFile({ fileName: '当前PPT内容页.pptx' });
+                    showToast('PPTX下载成功！', 'success');
+                } catch (e) {
+                    showToast('生成失败：' + e.message, 'error');
+                } finally {
+                    isGeneratingPptx = false;
+                    btn.disabled = false;
+                    btn.textContent = '📥 下载本页PPTX';
+                }
+            }
+
+            async function downloadAllPptx() {
+                if (isGeneratingPptx) return;
+                isGeneratingPptx = true;
+                const allBtn = $('downloadAllPptxBtn');
+                const singleBtn = $('downloadPptxBtn');
+                allBtn.disabled = true;
+                singleBtn.disabled = true;
+                allBtn.textContent = '⏳ 正在生成...';
+                await saveAllData();
+                const originalPageId = activePageId;
+                const originalTemplate = currentTemplate;
+                const originalPageData = collectCurrentPageData();
+
+                const pptx = new PptxGenJS();
+                pptx.layout = 'LAYOUT_WIDE';
+
+                for (let i = 0; i < pagesData.length; i++) {
+                    const page = pagesData[i];
+                    const tpl = page.template;
+                    currentTemplate = tpl;
+                    ['slideOuterV1', 'slideOuterV2', 'slideOuterV3', 'slideOuterV4', 'slideOuterV5'].forEach(id => { if ($(
+                            id)) $(id).classList.remove('active'); });
+                    applyPageData(ensureDefaultData(tpl, page.data));
+                    applyAllSpacings();
+                    applyGlobalSettings(collectGlobalSettings());
+                    updateOverviewMaxHeight();
+                    if (tpl === 'v3') updateDetailMaxHeight();
+                    applyBorderVisibility();
+                    if (tpl === 'v4') { updateColFonts();
+                        setTimeout(updateAllFigureHeights, 100); }
+                    if (tpl === 'v2' || tpl === 'v5') updateCardFonts();
+                    $('dividerColorInput').dispatchEvent(new Event('input'));
+                    const outerId = { v1: 'slideOuterV1', v2: 'slideOuterV2', v3: 'slideOuterV3', v4: 'slideOuterV4',
+                        v5: 'slideOuterV5' } [tpl];
+                    $(outerId).classList.add('active');
+                    await new Promise(r => requestAnimationFrame(r));
+                    await new Promise(r => setTimeout(r, 200));
+                    try {
+                        const canvas = await html2canvas($(outerId), { scale: 2, useCORS: true, allowTaint: true,
+                            backgroundColor: null, logging: false });
+                        pptx.addSlide().addImage({ data: canvas.toDataURL('image/png'), x: 0, y: 0, w: '100%',
+                            h: '100%' });
+                    } catch (e) { console.warn('截图失败：', e); }
+                    $(outerId).classList.remove('active');
+                }
+
+                // 恢复原页面
+                currentTemplate = originalTemplate;
+                activePageId = originalPageId;
+                ['slideOuterV1', 'slideOuterV2', 'slideOuterV3', 'slideOuterV4', 'slideOuterV5'].forEach(id => { if ($(id))
+                        $(id).classList.remove('active'); });
+                applyPageData(originalPageData);
+                applyAllSpacings();
+                applyGlobalSettings(collectGlobalSettings());
+                updateOverviewMaxHeight();
+                if (originalTemplate === 'v3') updateDetailMaxHeight();
+                applyBorderVisibility();
+                updatePanelVisibility();
+                if (originalTemplate === 'v4') { updateColFonts();
+                    setTimeout(updateAllFigureHeights, 200); }
+                if (originalTemplate === 'v2' || originalTemplate === 'v5') updateCardFonts();
+                updateImageInfo();
+                setActiveSlideOuter(originalTemplate);
+                renderPageTabs();
+                $('templateSelect').value = originalTemplate;
+                $('dividerColorInput').dispatchEvent(new Event('input'));
+
+                await pptx.writeFile({ fileName: '全部PPT内容页_高清合集.pptx' });
+                showToast('全部PPTX下载成功！共' + pagesData.length + '页', 'success');
+                isGeneratingPptx = false;
+                allBtn.disabled = false;
+                singleBtn.disabled = false;
+                allBtn.textContent = '📦 下载全部PPTX';
+            }
+
+            // ============================================================
+            //  浮动颜色选择器
+            // ============================================================
+            let savedSelection = null;
+            let savedEditableElement = null;
+            let hidePickerTimeout = null;
+            const floatingColorPicker = $('floatingColorPicker');
+            const floatingColorInput = $('floatingColorInput');
+
             function saveSelectionFn() {
                 const sel = window.getSelection();
-                if (sel.rangeCount === 0 || sel.isCollapsed) { savedSelection = null; savedEditableElement = null; return; }
+                if (sel.rangeCount === 0 || sel.isCollapsed) { savedSelection = null;
+                    savedEditableElement = null; return; }
                 savedSelection = sel.getRangeAt(0).cloneRange();
                 let node = sel.anchorNode;
-                while (node) { if (node.nodeType === 1 && node.isContentEditable) { savedEditableElement = node; break; } node = node.parentNode; }
+                while (node) { if (node.nodeType === 1 && node.isContentEditable) { savedEditableElement = node; break; }
+                    node = node.parentNode; }
             }
+
             function showFloatingPicker(rect) {
                 clearTimeout(hidePickerTimeout);
                 floatingColorPicker.classList.add('active');
                 const pr = floatingColorPicker.getBoundingClientRect();
-                let top = rect.bottom + 8, left = rect.left + rect.width/2 - pr.width/2;
+                let top = rect.bottom + 8,
+                    left = rect.left + rect.width / 2 - pr.width / 2;
                 if (top + pr.height > window.innerHeight - 20) top = rect.top - pr.height - 8;
                 if (left < 10) left = 10;
                 if (left + pr.width > window.innerWidth - 10) left = window.innerWidth - pr.width - 10;
                 floatingColorPicker.style.top = top + 'px';
                 floatingColorPicker.style.left = left + 'px';
             }
-            function hideFloatingPicker() { floatingColorPicker.classList.remove('active'); savedSelection = null; savedEditableElement = null; }
-            function scheduleHidePicker() { hidePickerTimeout = setTimeout(() => { if (!window.getSelection()?.toString()?.trim()) hideFloatingPicker(); }, 400); }
+
+            function hideFloatingPicker() { floatingColorPicker.classList.remove('active');
+                savedSelection = null;
+                savedEditableElement = null; }
+
+            function scheduleHidePicker() {
+                hidePickerTimeout = setTimeout(() => {
+                    if (!window.getSelection()?.toString()?.trim()) hideFloatingPicker();
+                }, 400);
+            }
+
             function applyFloatingColor(color) {
                 if (!savedEditableElement) {
                     const sel = window.getSelection();
@@ -1339,6 +2540,7 @@
                 saveSelectionFn();
                 debounceSave();
             }
+
             floatingColorInput.addEventListener('input', () => applyFloatingColor(floatingColorInput.value));
             $('resetFloatingColor').addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -1352,18 +2554,20 @@
                 }
             });
             $('presetColors').addEventListener('click', function(e) {
-                const swatch = e.target.closest('.preset-swatch');
-                if (!swatch) return;
-                floatingColorInput.value = swatch.dataset.color;
-                applyFloatingColor(swatch.dataset.color);
+                const sw = e.target.closest('.preset-swatch');
+                if (!sw) return;
+                floatingColorInput.value = sw.dataset.color;
+                applyFloatingColor(sw.dataset.color);
                 e.stopPropagation();
             });
             floatingColorPicker.addEventListener('click', e => e.stopPropagation());
             document.addEventListener('mousedown', function(e) {
-                if (floatingColorPicker.classList.contains('active') && !floatingColorPicker.contains(e.target)) scheduleHidePicker();
+                if (floatingColorPicker.classList.contains('active') && !floatingColorPicker.contains(e.target))
+                    scheduleHidePicker();
             });
             document.addEventListener('mouseup', function(e) {
-                if (floatingColorPicker.contains(e.target) || $('propsPanel').contains(e.target)) return;
+                if (floatingColorPicker.contains(e.target) || $('propsPanel').contains(e.target) || $('outlineModal')
+                    .contains(e.target) || $('pageTabsBar').contains(e.target)) return;
                 setTimeout(() => {
                     const sel = window.getSelection();
                     const st = sel.toString().trim();
@@ -1373,116 +2577,396 @@
                     if (!node) return;
                     saveSelectionFn();
                     showFloatingPicker(sel.getRangeAt(0).getBoundingClientRect());
-                    $('overviewSelectIndicator').classList.toggle('active', $('overviewContent').contains(sel.anchorNode));
                 }, 80);
             });
 
-            // 事件绑定
-            $('btnAddPage').addEventListener('click', createNewPage);
-            $('layoutSelect').addEventListener('change', function() { currentLayout = this.value; updateLayout(); debounceSave(); });
-            $('cardGapInput').addEventListener('input', function() { cardGap = Math.max(4, Math.min(30, parseInt(this.value)||10)); this.value = cardGap; updateLayout(); debounceSave(); });
-            $('titleMainSize').addEventListener('input', function() { const v = Math.max(16, Math.min(40, parseInt(this.value)||26)); this.value = v; setRootVar('--title-main-size', v+'px'); $('overviewFontSize').max = v; $('cardTitleSize').max = v; debounceSave(); });
-            $('titleSubSize').addEventListener('input', function() { const v = Math.max(10, Math.min(28, parseInt(this.value)||16)); this.value = v; setRootVar('--title-sub-size', v+'px'); debounceSave(); });
-            $('overviewFontSize').addEventListener('input', function() { const maxV = parseInt($('titleMainSize').value)||26; let v = Math.max(8, Math.min(maxV, parseFloat(this.value)||14)); this.value = v; setRootVar('--overview-size', v+'px'); updateOverviewMaxHeight(); debounceSave(); });
-            $('overviewMaxLines').addEventListener('input', function() { const v = Math.max(1, Math.min(15, parseInt(this.value)||4)); this.value = v; setRootVar('--overview-max-lines', v); updateOverviewMaxHeight(); debounceSave(); });
-            $('overviewLineHeight').addEventListener('input', function() { let v = Math.max(1.1, Math.min(3, parseFloat(this.value)||1.7)); this.value = Math.round(v*100)/100; setRootVar('--overview-line-height', v); updateOverviewMaxHeight(); debounceSave(); });
-            $('toggleOverviewBorder').addEventListener('change', function() { applyOverviewBorder(); debounceSave(); });
-            $('overviewBorderColor').addEventListener('input', function() { setRootVar('--border-color-overview', this.value); debounceSave(); });
-            $('cardTitleSize').addEventListener('input', function() { const maxV = parseInt($('titleMainSize').value)||26; let v = Math.max(8, Math.min(maxV, parseFloat(this.value)||14)); this.value = v; setRootVar('--card-title-size', v+'px'); const ratio = parseFloat(getRootVar('--card-body-ratio'))||0.7; setRootVar('--card-body-size', Math.round(v*ratio*10)/10+'px'); $('ratioDisplay').textContent = ratio.toFixed(2); updateLayout(); debounceSave(); });
-            $('cardBodyRatio').addEventListener('input', function() { let v = Math.max(0.4, Math.min(1.0, parseFloat(this.value)||0.7)); this.value = v; setRootVar('--card-body-ratio', v); const titleSize = parseFloat(getRootVar('--card-title-size').replace('px',''))||14; setRootVar('--card-body-size', Math.round(titleSize*v*10)/10+'px'); $('ratioDisplay').textContent = v.toFixed(2); updateLayout(); debounceSave(); });
-            $('cardBodyLineHeight').addEventListener('input', function() { let v = Math.max(1.1, Math.min(2.5, parseFloat(this.value)||1.5)); this.value = Math.round(v*100)/100; setRootVar('--card-body-line-height', v); debounceSave(); });
-            $('cardNumberColor').addEventListener('input', function() { setRootVar('--card-number-color', this.value); debounceSave(); });
-            $('cardTitleColorInput').addEventListener('input', function() { setRootVar('--card-title-color', this.value); debounceSave(); });
-            $('cardBodyColorInput').addEventListener('input', function() { setRootVar('--card-body-color', this.value); debounceSave(); });
-            $('dividerColorInput').addEventListener('input', function() { const dl = $('dividerLine'); if (dl) dl.style.background = `linear-gradient(90deg,transparent 0%,${this.value}55 5%,${this.value}88 30%,${this.value}aa 50%,${this.value}88 70%,${this.value}55 95%,transparent 100%)`; debounceSave(); });
-            $('addCardBtn').addEventListener('click', addCard);
-            document.addEventListener('input', function(e) { if (e.target.isContentEditable) debounceSave(); });
+            // ============================================================
+            //  事件绑定
+            // ============================================================
+            let activeColImageIdx = 0;
+
+            $('btnAddPage').addEventListener('click', e => { e.stopPropagation();
+                $('addPageMenu').classList.toggle('active'); });
+            document.addEventListener('click', e => {
+                if (!$('addPageMenu').contains(e.target) && e.target !== $('btnAddPage')) $('addPageMenu')
+                    .classList.remove('active');
+            });
+            $('addPageMenu').addEventListener('click', e => {
+                const item = e.target.closest('.add-page-menu-item');
+                if (item) createNewPage(item.dataset.tpl);
+            });
+
+            $('templateSelect').addEventListener('change', async function() {
+                const newTpl = this.value;
+                if (newTpl === currentTemplate) return;
+                await saveCurrentPageData();
+                currentTemplate = newTpl;
+                setActiveSlideOuter(newTpl);
+                const page = getActivePage();
+                if (page) { page.template = newTpl;
+                    page.data = ensureDefaultData(newTpl, collectCurrentPageData()); }
+                applyPageData(getActivePage()?.data || defaultTemplateData[newTpl]);
+                applyAllSpacings();
+                applyGlobalSettings(collectGlobalSettings());
+                updateOverviewMaxHeight();
+                if (newTpl === 'v3') updateDetailMaxHeight();
+                applyBorderVisibility();
+                updatePanelVisibility();
+                if (newTpl === 'v4') { updateColFonts();
+                    setTimeout(updateAllFigureHeights, 200); }
+                if (newTpl === 'v2' || newTpl === 'v5') updateCardFonts();
+                updateImageInfo();
+                updateSlideLabel();
+                renderPageTabs();
+                $('dividerColorInput').dispatchEvent(new Event('input'));
+                debounceSave();
+            });
+
+            $('spacingInput').addEventListener('input', function() {
+                currentSpacing = Math.max(4, Math.min(40, parseInt(this.value) || 18));
+                this.value = currentSpacing;
+                applyAllSpacings();
+                debounceSave();
+            });
+
+            $('titleMainSize').addEventListener('input', function() {
+                const v = Math.max(16, Math.min(40, parseInt(this.value) || 26));
+                this.value = v;
+                setRootVar('--title-main-size', v + 'px');
+                $('overviewFontSize').max = v;
+                $('detailFontSize').max = v;
+                updateOverviewMaxHeight();
+                updateDetailMaxHeight();
+                debounceSave();
+            });
+            $('titleSubSize').addEventListener('input', function() {
+                setRootVar('--title-sub-size', Math.max(10, Math.min(28, parseInt(this.value) || 16)) + 'px');
+                debounceSave();
+            });
+            $('overviewFontSize').addEventListener('input', function() {
+                const maxV = parseInt($('titleMainSize').value) || 26;
+                let v = Math.max(8, Math.min(maxV, parseFloat(this.value) || 14));
+                this.value = v;
+                setRootVar('--overview-size', v + 'px');
+                updateOverviewMaxHeight();
+                debounceSave();
+            });
+            $('overviewMaxLines').addEventListener('input', function() {
+                setRootVar('--overview-max-lines', Math.max(1, Math.min(15, parseInt(this.value) || 4)));
+                updateOverviewMaxHeight();
+                debounceSave();
+            });
+            $('overviewLineHeight').addEventListener('input', function() {
+                let v = Math.max(1.1, Math.min(3, parseFloat(this.value) || 1.7));
+                this.value = Math.round(v * 100) / 100;
+                setRootVar('--overview-line-height', v);
+                updateOverviewMaxHeight();
+                debounceSave();
+            });
+            $('toggleOverviewBorder').addEventListener('change', function() { applyBorderVisibility();
+                debounceSave(); });
+            $('overviewBorderColor').addEventListener('input', function() { setRootVar('--border-color-overview', this
+                    .value);
+                debounceSave(); });
+
+            $('detailFontSize').addEventListener('input', function() {
+                const maxV = parseInt($('titleMainSize').value) || 26;
+                let v = Math.max(8, Math.min(maxV, parseFloat(this.value) || 13));
+                this.value = v;
+                setRootVar('--detail-size', v + 'px');
+                updateDetailMaxHeight();
+                debounceSave();
+            });
+            $('detailMaxLines').addEventListener('input', function() {
+                setRootVar('--detail-max-lines', Math.max(1, Math.min(15, parseInt(this.value) || 5)));
+                updateDetailMaxHeight();
+                debounceSave();
+            });
+            $('detailLineHeight').addEventListener('input', function() {
+                let v = Math.max(1.1, Math.min(3, parseFloat(this.value) || 1.6));
+                this.value = Math.round(v * 100) / 100;
+                setRootVar('--detail-line-height', v);
+                updateDetailMaxHeight();
+                debounceSave();
+            });
+            $('toggleDetailBorder').addEventListener('change', function() { applyBorderVisibility();
+                debounceSave(); });
+            $('detailBorderColor').addEventListener('input', function() { setRootVar('--border-color-detail', this
+                    .value);
+                debounceSave(); });
+
+            $('toggleImageBorder').addEventListener('change', function() { applyBorderVisibility();
+                debounceSave(); });
+            $('imageBorderColor').addEventListener('input', function() { setRootVar('--border-color-image', this.value);
+                debounceSave(); });
+            $('imageBorderRadius').addEventListener('input', function() {
+                const v = Math.max(0, Math.min(60, parseInt(this.value) || 6));
+                this.value = v;
+                setRootVar('--border-radius-image', v + 'px');
+                updateImageInfo();
+                debounceSave();
+            });
+
+            $('dividerColorInput').addEventListener('input', function() {
+                const dl = getActiveSlide()?.querySelector('.divider-line');
+                if (dl) dl.style.background =
+                    `linear-gradient(90deg,transparent 0%,${this.value}55 5%,${this.value}88 30%,${this.value}aa 50%,${this.value}88 70%,${this.value}55 95%,transparent 100%)`;
+                debounceSave();
+            });
+
+            $('imageUploadInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file?.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    if (currentTemplate === 'v4') {
+                        const groups = $('multiColRow')?.querySelectorAll('.multi-col-group');
+                        const tg = groups?.[activeColImageIdx];
+                        if (tg) {
+                            const img = tg.querySelector('.image-container img');
+                            if (img) { img.src = ev.target.result;
+                                img.style.display = 'block'; }
+                            tg.querySelector('.image-placeholder').style.display = 'none';
+                        }
+                    } else if (currentTemplate !== 'v5') {
+                        const img = getActiveSlide()?.querySelector('.image-container img');
+                        if (img) { img.src = ev.target.result;
+                            img.style.display = 'block'; }
+                        const ph = getActiveImgContainer()?.querySelector('.image-placeholder');
+                        if (ph) ph.style.display = 'none';
+                    }
+                    updateImageInfo();
+                    debounceSave();
+                };
+                reader.readAsDataURL(file);
+                this.value = '';
+            });
+
+            $('resetImageBtn').addEventListener('click', function() {
+                if (currentTemplate === 'v4') {
+                    $('multiColRow')?.querySelectorAll('.image-container').forEach(ic => {
+                        const img = ic.querySelector('img');
+                        if (img) { img.src = defaultImgSrcSmall;
+                            img.style.display = 'none'; }
+                        ic.querySelector('.image-placeholder').style.display = 'block';
+                    });
+                } else if (currentTemplate !== 'v5') {
+                    const img = getActiveSlide()?.querySelector('.image-container img');
+                    if (img) { img.src = currentTemplate === 'v2' ? defaultImgSrc2 : defaultImgSrc;
+                        img.style.display = 'none'; }
+                    const ph = getActiveImgContainer()?.querySelector('.image-placeholder');
+                    if (ph) ph.style.display = 'block';
+                }
+                updateImageInfo();
+                debounceSave();
+            });
+
+            document.addEventListener('click', function(e) {
+                if (currentTemplate === 'v4' || currentTemplate === 'v5') return;
+                const ic = getActiveImgContainer();
+                if (ic && (e.target === ic || e.target === ic.querySelector('img') || e.target === ic.querySelector(
+                        '.image-placeholder'))) $('imageUploadInput').click();
+            });
+
+            $('colCountInput').addEventListener('input', function() {
+                const v = Math.max(2, Math.min(5, parseInt(this.value) || 3));
+                this.value = v;
+                const data = collectCurrentPageData();
+                if (data.cols) {
+                    while (data.cols.length < v) data.cols.push({ title: '产品' + (data.cols.length + 1),
+                        bodyHTML: '正文内容...', caption: '图示说明' + (data.cols.length + 1),
+                    imgSrc: defaultImgSrcSmall });
+                    while (data.cols.length > v) data.cols.pop();
+                }
+                applyPageData(data);
+                updateColFonts();
+                setTimeout(updateAllFigureHeights, 150);
+                debounceSave();
+            });
+            $('colGapInput').addEventListener('input', function() {
+                const v = Math.max(6, Math.min(30, parseInt(this.value) || 14));
+                this.value = v;
+                setRootVar('--col-gap', v + 'px');
+                debounceSave();
+            });
+            $('colTitleSizeInput').addEventListener('input', function() {
+                const v = Math.max(8, Math.min(22, parseFloat(this.value) || 13));
+                this.value = v;
+                setRootVar('--col-title-size', v + 'px');
+                updateColFonts();
+                debounceSave();
+            });
+            $('colBodyRatio').addEventListener('input', function() {
+                const v = Math.max(0.4, Math.min(1.0, parseFloat(this.value) || 0.7));
+                this.value = v;
+                setRootVar('--col-body-ratio', v);
+                updateColFonts();
+                debounceSave();
+            });
+            $('colBodyLineHeight').addEventListener('input', function() {
+                const v = Math.max(1.1, Math.min(2.5, parseFloat(this.value) || 1.5));
+                this.value = Math.round(v * 100) / 100;
+                setRootVar('--col-body-line-height', v);
+                debounceSave();
+            });
+            $('toggleColBorder').addEventListener('change', function() { applyBorderVisibility();
+                debounceSave(); });
+            $('colBorderColor').addEventListener('input', function() { debounceSave(); });
+
+            $('cardCountInput').addEventListener('input', function() {
+                const v = Math.max(2, Math.min(8, parseInt(this.value) || 4));
+                this.value = v;
+                const data = collectCurrentPageData();
+                if (data.cards) {
+                    while (data.cards.length < v) data.cards.push({ num: String(data.cards.length + 1).padStart(2,
+                            '0'), title: '标题' + (data.cards.length + 1), bodyHTML: '正文内容...' });
+                    while (data.cards.length > v) data.cards.pop();
+                }
+                applyPageData(data);
+                if (currentTemplate === 'v2' || currentTemplate === 'v5') updateCardFonts();
+                debounceSave();
+            });
+            $('cardTitleSize').addEventListener('input', function() {
+                setRootVar('--card-title-size', Math.max(8, Math.min(22, parseFloat(this.value) || 13)) + 'px');
+                updateCardFonts();
+                debounceSave();
+            });
+            $('cardBodyRatio').addEventListener('input', function() {
+                setRootVar('--card-body-ratio', Math.max(0.4, Math.min(1.0, parseFloat(this.value) || 0.7)));
+                updateCardFonts();
+                debounceSave();
+            });
+            $('cardBodyLines').addEventListener('input', function() {
+                setRootVar('--card-body-lines', Math.max(1, Math.min(8, parseInt(this.value) || 3)));
+                updateCardFonts();
+                debounceSave();
+            });
+            $('cardBodyLineHeight').addEventListener('input', function() {
+                setRootVar('--card-body-line-height', Math.max(1.1, Math.min(2.5, parseFloat(this.value) || 1.5)));
+                updateCardFonts();
+                debounceSave();
+            });
+            $('cardNumberColor').addEventListener('input', function() { setRootVar('--card-number-color', this.value);
+                debounceSave(); });
+            $('cardTitleColorInput').addEventListener('input', function() { setRootVar('--card-title-color', this
+                    .value);
+                debounceSave(); });
+            $('cardBodyColorInput').addEventListener('input', function() { setRootVar('--card-body-color', this.value);
+                debounceSave(); });
+            $('cardGapInput').addEventListener('input', function() {
+                const v = Math.max(4, Math.min(30, parseInt(this.value) || 10));
+                this.value = v;
+                setRootVar('--card-gap', v + 'px');
+                const lists = document.querySelectorAll('.card-list');
+                lists.forEach(l => l.style.gap = v + 'px');
+                debounceSave();
+            });
+
+            $('panelRatioSlider').addEventListener('input', function() {
+                const v = Math.max(0.28, Math.min(0.60, parseFloat(this.value) || 0.44));
+                this.value = v;
+                $('ratioVal').textContent = v.toFixed(2);
+                setRootVar('--panel-ratio', v);
+                const dl = $('detailLeft');
+                const dr = $('detailRight');
+                if (dl && dr) { dl.style.flex = '0 0 ' + (v * 100) + '%';
+                    dr.style.flex = '1 1 ' + ((1 - v) * 100) + '%'; }
+                debounceSave();
+            });
+
+            document.addEventListener('input', function(e) {
+                if (e.target.isContentEditable) debounceSave();
+            });
+
+            // 大纲视图
+            $('openOutlineBtn').addEventListener('click', function() {
+                $('outlineTextarea').value = buildOutlineText();
+                $('outlineModal').classList.add('active');
+                hideFloatingPicker();
+            });
+            $('cancelOutlineBtn').addEventListener('click', () => $('outlineModal').classList.remove('active'));
+            $('applyOutlineBtn').addEventListener('click', function() {
+                applyOutlineToSlide(parseOutlineText($('outlineTextarea').value));
+                $('outlineModal').classList.remove('active');
+            });
+            $('outlineModal').addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active');
+            });
 
             // 导出导入
-            $('exportJsonBtn').addEventListener('click', exportAllJSON);
-            $('importJsonBtn').addEventListener('click', () => $('importJsonFile').click());
-            $('importJsonFile').addEventListener('change', function(e) {
-                if (e.target.files[0]) {
-                    importAllJSON(e.target.files[0]);
-                    // 重置input，以便可以再次选择同一个文件
-                    this.value = '';
-                }
+            $('exportAllBtn').addEventListener('click', exportAllData);
+            $('importFileInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) importDataFromFile(file);
+                this.value = '';
             });
 
-            // 下载PPTX
-            $('downloadPptxBtn').addEventListener('click', async function() {
-                if (isGeneratingPptx) return;
-                isGeneratingPptx = true;
-                const btn = $('downloadPptxBtn');
-                btn.disabled = true;
-                btn.textContent = '⏳ 生成中...';
-                hideFloatingPicker();
-                document.querySelectorAll('[contenteditable="true"]').forEach(el => el.blur());
-                await saveCurrentPageData();
+            // PPTX 下载
+            $('downloadPptxBtn').addEventListener('click', downloadSinglePptx);
+            $('downloadAllPptxBtn').addEventListener('click', downloadAllPptx);
 
-                const allPages = [...pagesData];
-                const originalActiveId = activePageId;
-                const pptx = new PptxGenJS();
-                pptx.layout = 'LAYOUT_WIDE';
-
-                for (let i = 0; i < allPages.length; i++) {
-                    const page = allPages[i];
-                    activePageId = page.id;
-                    applyPageData(page.data);
-                    updateLayout();
-                    await new Promise(r => setTimeout(r, 400));
-                    try {
-                        const canvas = await html2canvas($('slideOuter'), { scale: 2, useCORS: true, allowTaint: true, backgroundColor: null, logging: false });
-                        pptx.addSlide().addImage({ data: canvas.toDataURL('image/png'), x: 0, y: 0, w: '100%', h: '100%' });
-                    } catch(e) { console.warn('页面截图失败', e); }
-                }
-                // 恢复原页面
-                const origPage = pagesData.find(p => p.id === originalActiveId);
-                if (origPage) { activePageId = originalActiveId; applyPageData(origPage.data); updateLayout(); }
-
-                try {
-                    await pptx.writeFile({ fileName: 'PPT全部页面_高清导出.pptx' });
-                    showToast('PPTX导出成功！共 '+allPages.length+' 页','success');
-                } catch(e) { showToast('导出失败：'+e.message,'error'); }
-                isGeneratingPptx = false;
-                btn.disabled = false;
-                btn.textContent = '📥 下载PPTX（全部页面）';
-            });
-
-            $('resetDataBtn').addEventListener('click', async function() {
-                if (confirm('确定恢复默认数据？所有页面将被清除。')) {
-                    for (const p of pagesData) await dbDelete(STORE_PAGES, p.id);
-                    await dbPut(STORE_SETTINGS, 'global', null);
-                    location.reload();
-                }
+            // 清除数据
+            $('clearStorageBtn').addEventListener('click', async function() {
+                if (confirm('确定清除所有数据？')) { await dbClearAll();
+                    location.reload(); }
             });
 
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') hideFloatingPicker();
-                if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); $('downloadPptxBtn').click(); }
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault();
+                    $('downloadPptxBtn').click(); }
+                if (e.key === 'Escape') { hideFloatingPicker();
+                    $('outlineModal').classList.remove('active');
+                    $('addPageMenu').classList.remove('active'); }
             });
 
-            // 初始化
+            // 定时更新图片尺寸
+            setInterval(() => {
+                updateImageInfo();
+                if (currentTemplate === 'v4') updateAllFigureHeights();
+            }, 1500);
+
+            // ============================================================
+            //  初始化
+            // ============================================================
             async function init() {
                 await openDB();
                 const gs = await dbGet(STORE_SETTINGS, 'global');
                 if (gs) applyGlobalSettings(gs);
                 let allPages = await dbGetAll(STORE_PAGES);
                 if (!allPages || allPages.length === 0) {
-                    const defaultPage = { id: genPageId(), data: JSON.parse(JSON.stringify(defaultPageData)) };
-                    await dbPut(STORE_PAGES, defaultPage.id, defaultPage);
-                    allPages = [defaultPage];
+                    const dp = { id: genPageId(), template: 'v2', data: JSON.parse(JSON.stringify(defaultTemplateData[
+                            'v2'])) };
+                    await dbPut(STORE_PAGES, dp.id, dp);
+                    allPages = [dp];
                 }
                 pagesData = allPages;
                 activePageId = pagesData[0].id;
-                applyPageData(pagesData[0].data);
-                updateLayout();
+                const ap = pagesData[0];
+                currentTemplate = ap.template || 'v2';
+                setActiveSlideOuter(currentTemplate);
+                $('templateSelect').value = currentTemplate;
+                applyPageData(ensureDefaultData(currentTemplate, ap.data));
+                applyAllSpacings();
+                applyGlobalSettings(collectGlobalSettings());
+                updateOverviewMaxHeight();
+                if (currentTemplate === 'v3') updateDetailMaxHeight();
+                applyBorderVisibility();
+                updatePanelVisibility();
+                if (currentTemplate === 'v4') { updateColFonts();
+                    setTimeout(updateAllFigureHeights, 300); }
+                if (currentTemplate === 'v2' || currentTemplate === 'v5') updateCardFonts();
+                updateImageInfo();
                 renderPageTabs();
-                if (!gs) await saveAllData();
+                updateSlideLabel();
+                $('dividerColorInput').dispatchEvent(new Event('input'));
+                setTimeout(saveAllData, 500);
             }
+
             init();
-            console.log('🚀 PPT多文本编辑器就绪 | 多页面 + JSON导入导出修复 + 全页PPTX导出');
+
+            console.log('🚀 PPT 全能设计器已启动 | 多模板 · 多页面 · 图文混排');
         })();
     </script>
+
 </body>
 </html>
